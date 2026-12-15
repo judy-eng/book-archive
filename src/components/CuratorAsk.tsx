@@ -12,6 +12,7 @@ export default function CuratorAsk() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [askId, setAskId] = useState(0); // 새 답이 올 때마다 "더 보기" 상태를 처음으로 되돌리는 열쇠
   const [result, setResult] = useState<{
     answer: Answer;
     trace: TraceStep[];
@@ -41,6 +42,7 @@ export default function CuratorAsk() {
       if (!res.ok) {
         setError(data.error ?? "답을 받지 못했어요.");
       } else {
+        setAskId((n) => n + 1);
         setResult(data);
         touchViewed(data.answer.myQuotes.map((m: { quoteId: string }) => m.quoteId));
       }
@@ -83,7 +85,14 @@ export default function CuratorAsk() {
       {result?.needsClarification && (
         <p className="text-sm opacity-70">질문이 조금 모호해서 되물어요. 아래에 이어서 답해주세요.</p>
       )}
-      {result && <AgentAnswer answer={result.answer} trace={result.trace} archive={archive} />}
+      {result && (
+        <AgentAnswer
+          key={askId}
+          answer={result.answer}
+          trace={result.trace}
+          archive={archive}
+        />
+      )}
     </section>
   );
 }

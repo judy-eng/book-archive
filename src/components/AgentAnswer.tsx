@@ -1,8 +1,18 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import type { AgentAnswer as Answer, TraceStep } from "@/lib/agent/run";
 import type { ArchiveData } from "@/lib/types";
 
+type Result =
+  | { kind: "quote"; quoteId: string; reason: string }
+  | { kind: "external"; item: Answer["externalItems"][number] };
+
+const card = "block rounded-xl border border-black/10 p-4 dark:border-white/15";
+
 // 문장은 quoteId로 저장된 원문을 불러와서 보여준다 (모델이 쓴 문장은 쓰지 않는다)
+// 결과는 1개만 먼저 보여주고, "더 보기"를 누를 때마다 하나씩 더 보여준다.
 export default function AgentAnswer({
   answer,
   trace,
@@ -12,44 +22,61 @@ export default function AgentAnswer({
   trace: TraceStep[];
   archive: ArchiveData;
 }) {
+  const [shown, setShown] = useState(1);
+
+  // 저장소에 없는 문장은 아예 결과로 세지 않는다
+  const results: Result[] = [
+    ...answer.myQuotes
+      .filter((m) => archive.quotes.some((q) => q.id === m.quoteId))
+      .map((m) => ({ kind: "quote" as const, quoteId: m.quoteId, reason: m.reason })),
+    ...answer.externalItems.map((item) => ({ kind: "external" as const, item })),
+  ];
+  const remaining = results.length - shown;
+
   return (
     <div className="flex flex-col gap-3">
       <p>{answer.summary}</p>
 
-      {answer.myQuotes.map((m) => {
-        const q = archive.quotes.find((x) => x.id === m.quoteId);
-        if (!q) return null;
+      {results.slice(0, shown).map((r) => {
+        if (r.kind === "external") {
+          return (
+            <a
+              key={r.item.url}
+              href={r.item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={card}
+            >
+              <p className="font-medium">
+                {r.item.type === "book" ? "📖" : "▶️"} {r.item.title}
+              </p>
+              {r.item.reason && <p className="mt-1 text-sm">{r.item.reason}</p>}
+            </a>
+          );
+        }
+        const q = archive.quotes.find((x) => x.id === r.quoteId)!;
         const book = archive.books.find((b) => b.id === q.bookId);
         return (
-          <Link
-            key={m.quoteId}
-            href={`/quotes/${q.id}`}
-            className="block rounded-xl border border-black/10 p-4 dark:border-white/15"
-          >
+          <Link key={r.quoteId} href={`/quotes/${q.id}`} className={card}>
             <p className="whitespace-pre-wrap">{q.text}</p>
             <p className="mt-2 text-sm opacity-60">
               {book?.title ?? "알 수 없는 책"}
               {q.page ? ` · ${q.page}쪽` : ""}
             </p>
-            {m.reason && <p className="mt-2 text-sm">💬 {m.reason}</p>}
+            {r.reason && <p className="mt-2 text-sm">💬 {r.reason}</p>}
           </Link>
         );
       })}
 
-      {answer.externalItems.map((it) => (
-        <a
-          key={it.url}
-          href={it.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="block rounded-xl border border-black/10 p-4 dark:border-white/15"
+      {remaining > 0 && (
+        <button
+          type="button"
+          onClick={() => setShown((n) => n + 1)}
+          className="self-start rounded-lg border border-black/20 px-4 py-2 text-sm dark:border-white/25"
         >
-          <p className="font-medium">
-            {it.type === "book" ? "📖" : "▶️"} {it.title}
-          </p>
-          {it.reason && <p className="mt-1 text-sm">{it.reason}</p>}
-        </a>
-      ))}
+          큐레이션 결과 더 보기 ({remaining})
+        </button>
+      )}
 
       {trace.length > 0 && (
         <details className="text-sm opacity-80">
