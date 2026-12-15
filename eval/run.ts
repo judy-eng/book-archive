@@ -1,5 +1,5 @@
-// 평가 스크립트: npm run eval [-- --only=ask|today] [-- --delay=1500] [-- --videos]
-// AC2~AC7을 실제 Gemini, 카카오, YouTube 호출로 채점하고 eval/results/에 저장한다 (PLAN.md 6~7장).
+// 평가 스크립트: npm run eval [-- --delay=1500] [-- --videos]
+// AC2~AC4, AC6~AC7을 실제 Gemini, 카카오, YouTube 호출로 채점하고 eval/results/에 저장한다 (PLAN.md 6~7장).
 import fs from "node:fs";
 import path from "node:path";
 import { runWithTools } from "../src/lib/ai";
@@ -15,11 +15,8 @@ const cases: Case[] = JSON.parse(fs.readFileSync(path.join(ROOT, "eval/cases.jso
 
 // 평가용 아카이브의 날짜는 이 시각 기준으로 만들었다 (결과가 날짜에 흔들리지 않게 고정)
 const NOW = Date.parse("2026-12-17T00:00:00+09:00");
-const DAY = 24 * 60 * 60 * 1000;
-const TODAY_RUNS = 10;
 
 const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1];
-const only = arg("only"); // ask | today
 const delayMs = Number(arg("delay") ?? 1500);
 const withVideos = process.argv.includes("--videos"); // 영상은 선택 기능이라 기본은 책만
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -86,7 +83,7 @@ async function runAsk() {
     const started = Date.now();
     const row: Record<string, unknown> = { id: c.id, kind: c.kind ?? "basic", topic: c.topic, question: c.question, expectExternal: c.expectExternal };
     try {
-      const res = await runAgent({ mode: "ask", message: c.question, archive, ai: cnt.ai, external: rec.external, now: NOW });
+      const res = await runAgent({ message: c.question, archive, ai: cnt.ai, external: rec.external, now: NOW });
       const usedExternal = rec.calls.books + rec.calls.youtube > 0;
       const shownIds = res.answer.myQuotes.map((m) => m.quoteId);
       const shownUrls = res.answer.externalItems.map((i) => i.url);
@@ -127,46 +124,6 @@ async function runAsk() {
   return rows;
 }
 
-// ---- AC5: 오늘의 한 문장 10번 ----
-function isGoodPick(id: string) {
-  const q = archive.quotes.find((x) => x.id === id);
-  if (!q) return { good: false, daysUnseen: null as number | null, unpracticed: false };
-  const days = Math.floor((NOW - Date.parse(q.lastViewedAt ?? q.createdAt)) / DAY);
-  const unpracticed = q.categoryIds.includes("default-2") && !q.practicedAt;
-  return { good: days >= 30 || unpracticed, daysUnseen: days, unpracticed };
-}
-
-async function runToday() {
-  const rows = [];
-  for (let i = 1; i <= TODAY_RUNS; i++) {
-    const cnt = countingAi();
-    const started = Date.now();
-    const row: Record<string, unknown> = { run: i };
-    try {
-      const res = await runAgent({ mode: "today", archive, ai: cnt.ai, now: NOW });
-      const pick = res.answer.myQuotes[0]?.quoteId;
-      const g = pick ? isGoodPick(pick) : { good: false, daysUnseen: null, unpracticed: false };
-      Object.assign(row, {
-        pickedQuoteId: pick ?? null,
-        daysUnseen: g.daysUnseen,
-        unpracticedPracticeQuote: g.unpracticed,
-        ac5Pass: g.good,
-        unknownQuoteIdsShown: res.answer.myQuotes.filter((m) => !quoteIds.has(m.quoteId)).length,
-        modelCalls: cnt.stats.modelCalls,
-        summary: res.answer.summary,
-        trace: res.trace.map((t) => t.summary),
-      });
-    } catch (e) {
-      Object.assign(row, { error: e instanceof Error ? e.message : String(e), ac5Pass: false, unknownQuoteIdsShown: 0 });
-    }
-    row.ms = Date.now() - started;
-    rows.push(row);
-    console.log(`  #${i} ${row.ac5Pass ? "✓" : "✗"} 고른 문장=${row.pickedQuoteId ?? "없음"} (안 본 지 ${row.daysUnseen ?? "?"}일${row.unpracticedPracticeQuote ? ", 실천 안 함" : ""})`);
-    await sleep(delayMs);
-  }
-  return rows;
-}
-
 const sum = (rows: Record<string, unknown>[], key: string) => rows.reduce((n, r) => n + (Number(r[key]) || 0), 0);
 const passCount = (rows: Record<string, unknown>[], key: string) => rows.filter((r) => r[key] === true).length;
 
@@ -182,7 +139,7 @@ async function main() {
   };
   const summary: Record<string, unknown> = {};
 
-  if (only !== "today") {
+  {
     console.log(`\n[AC2~AC4, AC6~AC7] 질문 ${cases.length}개${withVideos ? " (영상 켬)" : " (책만)"}`);
     const ask = await runAsk();
     result.ask = ask;
@@ -218,15 +175,6 @@ async function main() {
     };
     summary.AC4 = { pass: unknown === 0, unknownQuoteIdsShown: unknown, removedByServer: sum(ask, "invalidQuoteIdsRemoved"), note: "화면은 quoteId로 저장된 원문만 보여주는 구조" };
   }
-  if (only !== "ask") {
-    console.log(`\n[AC5] 오늘의 한 문장 ${TODAY_RUNS}번`);
-    const today = await runToday();
-    result.today = today;
-    const ac5 = passCount(today, "ac5Pass");
-    summary.AC5 = { pass: ac5 >= 8, score: `${ac5}/${TODAY_RUNS}`, rule: "10번 중 8번 이상 (30일 넘게 안 본 문장 또는 실천 안 한 실천 문장)", distinctPicks: new Set(today.map((r) => r.pickedQuoteId)).size };
-    const unknown5 = sum(today, "unknownQuoteIdsShown");
-    if (unknown5 > 0 && summary.AC4) (summary.AC4 as Record<string, unknown>).pass = false;
-  }
   result.summary = summary;
 
   console.log("\n=== 결과 ===");
@@ -236,7 +184,7 @@ async function main() {
   }
 
   const date = started.toISOString().slice(0, 10);
-  const name = only ? `${date}-${only}.json` : `${date}.json`;
+  const name = `${date}.json`;
   fs.mkdirSync(path.join(ROOT, "eval/results"), { recursive: true });
   fs.writeFileSync(path.join(ROOT, "eval/results", name), JSON.stringify(result, null, 2) + "\n");
   console.log(`\n저장: eval/results/${name}`);

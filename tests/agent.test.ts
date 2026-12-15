@@ -64,7 +64,7 @@ test("list_stale_quotes: 30일 넘게 안 본 문장이나 실천 안 한 실천
 // ---------- 도구 공개 순서: 내 문장을 항상 먼저 ----------
 test("내 문장을 찾기 전에는 책·영상 도구와 give_answer가 모델에게 보이지 않는다", async () => {
   const f = fakeAi([() => [search(["외로움"])], () => [answer({})]]);
-  await runAgent({ mode: "ask", message: "외로워", archive, ai: f.ai, external: { searchBooks, searchYoutube }, now });
+  await runAgent({ message: "외로워", archive, ai: f.ai, external: { searchBooks, searchYoutube }, now });
   assert.deepEqual(f.turns[0].tools, ["search_my_quotes", "list_stale_quotes", "ask_user"]);
   assert.deepEqual(f.turns[1].tools, ["search_my_quotes", "list_stale_quotes", "search_books", "search_youtube", "ask_user", "give_answer"]);
 });
@@ -77,7 +77,7 @@ test("열리지 않은 도구를 억지로 불러도 실행되지 않는다", as
     () => [search(["외로움"])],
     () => [answer({})],
   ]);
-  const r = await runAgent({ mode: "ask", message: "책 추천해줘", archive, ai: f.ai, external: { searchBooks: spy }, now });
+  const r = await runAgent({ message: "책 추천해줘", archive, ai: f.ai, external: { searchBooks: spy }, now });
   assert.equal(executed, 0);
   assert.ok(r.trace.some((t) => t.summary.includes("아직 열리지 않은 도구")));
   assert.ok(f.turns.length >= 3, "첫 턴의 give_answer는 받아들여지지 않고 계속 진행");
@@ -95,7 +95,7 @@ test("책 제목과 저자는 검색 결과에서 채우고, 검색 결과에 �
       ],
     })],
   ]);
-  const r = await runAgent({ mode: "ask", message: "책 추천해줘", archive, ai: f.ai, external: { searchBooks }, now });
+  const r = await runAgent({ message: "책 추천해줘", archive, ai: f.ai, external: { searchBooks }, now });
   assert.equal(r.answer.externalItems.length, 1);
   assert.equal(r.answer.externalItems[0].title, "별 헤는 밤", "모델이 쓴 제목은 무시하고 검색 결과의 제목");
   assert.equal(r.answer.externalItems[0].by, "윤동주");
@@ -109,7 +109,7 @@ test("영상 링크는 책으로 둔갑할 수 없다 (종류는 어느 검색 �
     () => [{ name: "search_youtube", args: { query: "로켓" } }],
     () => [answer({ externalItems: [{ type: "book", url: videoResult.items[0].url, reason: "r", basedOnQuoteIds: [] }] })],
   ]);
-  const r = await runAgent({ mode: "ask", message: "로켓", archive, ai: f.ai, external: { searchYoutube }, now });
+  const r = await runAgent({ message: "로켓", archive, ai: f.ai, external: { searchYoutube }, now });
   assert.equal(r.answer.externalItems[0].type, "video");
 });
 
@@ -121,7 +121,7 @@ test("근거 문장이 없거나 존재하지 않는 id뿐이면 일반 추천, 
       () => [{ name: "search_books", args: { query: "q" } }],
       () => [answer({ externalItems: [{ url: bookResult.items[0].url, reason: "r", basedOnQuoteIds }] })],
     ]);
-  const run = (ids: string[]) => runAgent({ mode: "ask", message: "m", archive, ai: mk(ids).ai, external: { searchBooks }, now });
+  const run = (ids: string[]) => runAgent({ message: "m", archive, ai: mk(ids).ai, external: { searchBooks }, now });
   assert.equal((await run([])).answer.externalItems[0].general, true);
   assert.equal((await run(["없는-id"])).answer.externalItems[0].general, true, "가짜 근거는 근거가 아니다");
   const ok = (await run(["s-q-3", "없는-id", "s-q-3"])).answer.externalItems[0];
@@ -133,7 +133,7 @@ test("근거 문장이 없거나 존재하지 않는 id뿐이면 일반 추천, 
 test("영상 도구는 켠 경우에만 모델에게 보인다", async () => {
   const run = async (external: { searchBooks?: SearchFn; searchYoutube?: SearchFn }) => {
     const f = fakeAi([() => [search(["x"])], () => [answer({})]]);
-    await runAgent({ mode: "ask", message: "m", archive, ai: f.ai, external, now });
+    await runAgent({ message: "m", archive, ai: f.ai, external, now });
     return f.turns[1];
   };
   const off = await run({ searchBooks });
@@ -146,7 +146,7 @@ test("영상 도구는 켠 경우에만 모델에게 보인다", async () => {
 // ---------- 그 밖의 루프 동작 ----------
 test("없는 문장 id는 화면에 나가지 않고 기록에 남는다", async () => {
   const f = fakeAi([() => [search(["외로움"])], () => [answer({ myQuotes: [{ quoteId: "s-q-10", reason: "r" }, { quoteId: "없는-id", reason: "x" }, { quoteId: "s-q-10", reason: "중복" }] })]]);
-  const r = await runAgent({ mode: "ask", message: "외로워", archive, ai: f.ai, now });
+  const r = await runAgent({ message: "외로워", archive, ai: f.ai, now });
   assert.deepEqual(r.answer.myQuotes.map((m) => m.quoteId), ["s-q-10"]);
   assert.ok(r.trace.some((t) => t.summary.includes("invalid_quote_removed")));
   assert.ok(r.trace.some((t) => t.summary === "바깥 검색 안 함"));
@@ -156,7 +156,7 @@ test("도구는 최대 6번만 실행되고, 그 뒤에는 give_answer만 열린
   const f = fakeAi([
     (t) => (t.tools.length === 1 ? [answer({ summary: "있는 것으로 답해요" })] : ["a", "b", "c", "d"].map((k) => search([k]))),
   ]);
-  const r = await runAgent({ mode: "ask", message: "m", archive, ai: f.ai, now });
+  const r = await runAgent({ message: "m", archive, ai: f.ai, now });
   assert.equal(r.trace.filter((t) => t.tool === "search_my_quotes" && !t.summary.includes("한도")).length, MAX_TOOL_CALLS);
   assert.deepEqual(f.turns.at(-1)!.tools, ["give_answer"]);
   assert.equal(r.answer.summary, "있는 것으로 답해요");
@@ -164,7 +164,7 @@ test("도구는 최대 6번만 실행되고, 그 뒤에는 give_answer만 열린
 
 test("모호한 질문은 ask_user로 되묻고 끝난다", async () => {
   const f = fakeAi([() => [{ name: "ask_user", args: { question: "어떤 상황이세요?" } }]]);
-  const r = await runAgent({ mode: "ask", message: "ㅇ", archive, ai: f.ai, external: { searchBooks }, now });
+  const r = await runAgent({ message: "ㅇ", archive, ai: f.ai, external: { searchBooks }, now });
   assert.equal(r.needsClarification, "어떤 상황이세요?");
   assert.equal(f.turns.length, 1);
 });
@@ -172,26 +172,9 @@ test("모호한 질문은 ask_user로 되묻고 끝난다", async () => {
 test("외부 검색이 실패해도 계속 진행하고 기록에 남긴다", async () => {
   const boom: SearchFn = async () => { throw new Error("검색 서비스가 500 오류를 돌려줬어요."); };
   const f = fakeAi([() => [search(["x"])], () => [{ name: "search_books", args: { query: "q" } }], () => [answer({ summary: "검색이 안 됐어요" })]]);
-  const r = await runAgent({ mode: "ask", message: "책", archive, ai: f.ai, external: { searchBooks: boom }, now });
+  const r = await runAgent({ message: "책", archive, ai: f.ai, external: { searchBooks: boom }, now });
   assert.ok(r.trace.some((t) => /책 검색 "q" → 실패/.test(t.summary)));
   assert.equal(r.answer.summary, "검색이 안 됐어요");
-});
-
-test("오늘의 한 문장: 3개 미만이면 AI를 부르지 않고, 1개만 고르며, 바깥 도구가 없다", async () => {
-  const few = { ...archive, quotes: archive.quotes.slice(0, 2) };
-  const none = fakeAi([() => { throw new Error("부르면 안 됨"); }]);
-  const r1 = await runAgent({ mode: "today", archive: few, ai: none.ai, now });
-  assert.equal(none.turns.length, 0);
-  assert.match(r1.answer.summary, /문장을 더 모아보세요/);
-
-  const f = fakeAi([
-    () => [{ name: "list_stale_quotes", args: { minDaysUnseen: 30 } }],
-    () => [answer({ myQuotes: [{ quoteId: "s-q-1", reason: "a" }, { quoteId: "s-q-3", reason: "b" }] })],
-  ]);
-  const r2 = await runAgent({ mode: "today", archive, ai: f.ai, external: { searchBooks, searchYoutube }, now });
-  assert.equal(r2.answer.myQuotes.length, 1);
-  assert.deepEqual(f.turns[0].tools, ["list_stale_quotes"]);
-  assert.deepEqual(f.turns[1].tools, ["list_stale_quotes", "give_answer"]);
 });
 
 // ---------- 검색 서비스 연결 ----------

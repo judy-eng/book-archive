@@ -37,7 +37,7 @@ export default function GeulbutAsk() {
       const res = await fetch("/api/agent", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: "ask", message, includeVideos, archive: { ...snapshot, quotes } }),
+        body: JSON.stringify({ message, includeVideos, archive: { ...snapshot, quotes } }),
       });
       const data = await res.json();
       if (!res.ok) {
