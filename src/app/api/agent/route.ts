@@ -12,7 +12,7 @@ export async function POST(req: Request) {
   const raw = await req.text();
   if (raw.length > MAX_BODY_BYTES) return fail("보낸 데이터가 너무 커요.", 413);
 
-  let body: { mode?: unknown; message?: unknown; archive?: unknown };
+  let body: { mode?: unknown; message?: unknown; includeVideos?: unknown; archive?: unknown };
   try {
     body = JSON.parse(raw);
   } catch {
@@ -38,12 +38,12 @@ export async function POST(req: Request) {
   }
 
   try {
-    // 키가 있는 바깥 검색 도구만 켠다
+    // 책은 키가 있으면 켠다. 영상은 사용자가 "영상도 보기"를 켰고 키가 있을 때만 켠다 (선택 기능).
     const kakaoKey = process.env.KAKAO_REST_API_KEY;
     const youtubeKey = process.env.YOUTUBE_API_KEY;
     const external = {
       searchBooks: kakaoKey ? makeSearchBooks(kakaoKey) : undefined,
-      searchYoutube: youtubeKey ? makeSearchYoutube(youtubeKey) : undefined,
+      searchYoutube: body.includeVideos === true && youtubeKey ? makeSearchYoutube(youtubeKey) : undefined,
     };
     const result = await runAgent({
       mode: mode as Mode,

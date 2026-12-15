@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { AgentAnswer as Answer, TraceStep } from "@/lib/agent/run";
+import type { AgentAnswer as Answer, ExternalItem, TraceStep } from "@/lib/agent/run";
 import type { ArchiveData } from "@/lib/types";
 
 type Result =
   | { kind: "quote"; quoteId: string; reason: string }
-  | { kind: "external"; item: Answer["externalItems"][number] };
+  | { kind: "external"; item: ExternalItem };
 
 const card = "block rounded-xl border border-black/10 p-4 dark:border-white/15";
 
@@ -38,29 +38,7 @@ export default function AgentAnswer({
       <p>{answer.summary}</p>
 
       {results.slice(0, shown).map((r) => {
-        if (r.kind === "external") {
-          return (
-            <a
-              key={r.item.url}
-              href={r.item.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${card} group relative`}
-            >
-              {/* 마우스를 올리거나 키보드로 가면 나타나는 "이동" 탭 */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-3 right-4 rounded-t-md bg-sky-500 px-2.5 py-0.5 text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-              >
-                이동
-              </span>
-              <p className="font-medium decoration-2 underline-offset-4 group-hover:text-sky-600 group-hover:underline group-focus-visible:text-sky-600 group-focus-visible:underline dark:group-hover:text-sky-400 dark:group-focus-visible:text-sky-400">
-                {r.item.type === "book" ? "📖" : "▶️"} {r.item.title}
-              </p>
-              {r.item.reason && <p className="mt-1 text-sm">{r.item.reason}</p>}
-            </a>
-          );
-        }
+        if (r.kind === "external") return <ExternalCard key={r.item.url} item={r.item} archive={archive} />;
         const q = archive.quotes.find((x) => x.id === r.quoteId)!;
         const book = archive.books.find((b) => b.id === q.bookId);
         return (
@@ -71,6 +49,9 @@ export default function AgentAnswer({
               {q.page ? ` · ${q.page}쪽` : ""}
             </p>
             {r.reason && <p className="mt-2 text-sm">💬 {r.reason}</p>}
+            <p className="mt-2 text-sm text-sky-700 underline underline-offset-4 dark:text-sky-400">
+              원래 기록 보기 →
+            </p>
           </Link>
         );
       })}
@@ -87,7 +68,7 @@ export default function AgentAnswer({
 
       {trace.length > 0 && (
         <details className="text-sm opacity-80">
-          <summary className="cursor-pointer">큐레이터가 한 일</summary>
+          <summary className="cursor-pointer">글벗이 한 일</summary>
           <ol className="mt-2 list-decimal pl-5">
             {trace.map((t, i) => (
               <li key={i}>{t.summary}</li>
@@ -95,6 +76,51 @@ export default function AgentAnswer({
             <li>답변</li>
           </ol>
         </details>
+      )}
+    </div>
+  );
+}
+
+/** 책/영상 추천. 취향의 근거가 있으면 내 문장을 함께 보여주고, 없으면 "일반 추천"으로 표시한다. */
+function ExternalCard({ item, archive }: { item: ExternalItem; archive: ArchiveData }) {
+  const basis = item.basedOn
+    .map((id) => archive.quotes.find((q) => q.id === id))
+    .filter((q): q is NonNullable<typeof q> => Boolean(q));
+
+  return (
+    <div className="relative flex flex-col gap-3 rounded-xl border border-black/10 p-4 dark:border-white/15">
+      <a href={item.url} target="_blank" rel="noopener noreferrer" className="group block">
+        {/* 마우스를 올리거나 키보드로 가면 나타나는 "이동" 탭 */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-3 right-4 rounded-t-md bg-sky-500 px-2.5 py-0.5 text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+        >
+          이동
+        </span>
+        <p className="font-medium decoration-2 underline-offset-4 group-hover:text-sky-600 group-hover:underline group-focus-visible:text-sky-600 group-focus-visible:underline dark:group-hover:text-sky-400 dark:group-focus-visible:text-sky-400">
+          {item.type === "book" ? "📖" : "▶️"} {item.title}
+        </p>
+        {item.by && <p className="mt-0.5 text-sm opacity-60">{item.by}</p>}
+        {item.reason && <p className="mt-1 text-sm">{item.reason}</p>}
+      </a>
+
+      {item.general ? (
+        <p className="self-start rounded-full bg-amber-100 px-2.5 py-0.5 text-xs text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
+          일반 추천 · 내 문장과는 관련이 없어요
+        </p>
+      ) : (
+        <div className="flex flex-col gap-1.5 border-t border-black/10 pt-3 dark:border-white/15">
+          <p className="text-xs opacity-60">내 취향의 근거가 된 문장</p>
+          {basis.map((q) => (
+            <Link
+              key={q.id}
+              href={`/quotes/${q.id}`}
+              className="rounded-lg bg-black/5 px-3 py-2 text-sm hover:underline dark:bg-white/10"
+            >
+              “{q.text}”
+            </Link>
+          ))}
+        </div>
       )}
     </div>
   );

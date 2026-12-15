@@ -12,6 +12,7 @@ export type QuoteHit = {
   text: string;
   memo: string | null;
   book: string;
+  author: string | null;
   page: number | null;
   categories: string[];
   lastViewedAt: string | null;
@@ -38,6 +39,7 @@ function toHit(archive: ArchiveData, q: Quote, now: number): QuoteHit {
     text: q.text,
     memo: q.memo ?? null,
     book: archive.books.find((b) => b.id === q.bookId)?.title ?? "알 수 없는 책",
+    author: archive.books.find((b) => b.id === q.bookId)?.author ?? null,
     page: q.page ?? null,
     categories: q.categoryIds
       .map((id) => archive.categories.find((c) => c.id === id)?.name)

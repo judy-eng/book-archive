@@ -7,9 +7,10 @@ import AgentAnswer from "./AgentAnswer";
 
 const MAX_QUOTES = 500;
 
-export default function CuratorAsk() {
+export default function GeulbutAsk() {
   const archive = useArchive();
   const [message, setMessage] = useState("");
+  const [includeVideos, setIncludeVideos] = useState(false); // 선택 기능: 기본은 책만
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [askId, setAskId] = useState(0); // 새 답이 올 때마다 "더 보기" 상태를 처음으로 되돌리는 열쇠
@@ -36,7 +37,7 @@ export default function CuratorAsk() {
       const res = await fetch("/api/agent", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: "ask", message, archive: { ...snapshot, quotes } }),
+        body: JSON.stringify({ mode: "ask", message, includeVideos, archive: { ...snapshot, quotes } }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -53,17 +54,24 @@ export default function CuratorAsk() {
     }
   }
 
+  const tab = (active: boolean) =>
+    `rounded-full border px-3 py-1 text-sm ${
+      active
+        ? "border-foreground bg-foreground text-background"
+        : "border-black/20 dark:border-white/25"
+    }`;
+
   return (
     <section className="mb-8 flex flex-col gap-3">
-      <h2 className="font-medium">큐레이터에게 묻기</h2>
+      <h2 className="font-medium">글벗에게 묻기</h2>
       <form onSubmit={ask} className="flex gap-2">
         <input
           className="min-w-0 flex-1 rounded-lg border border-black/20 bg-transparent px-3 py-2 dark:border-white/25"
-          placeholder="예: 요즘 인간관계 때문에 지쳐"
+          placeholder="예: 요즘 인간관계 때문에 지쳐 / 책 추천해줘"
           maxLength={500}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          aria-label="큐레이터에게 묻기"
+          aria-label="글벗에게 묻기"
         />
         <button
           type="submit"
@@ -73,9 +81,31 @@ export default function CuratorAsk() {
           {loading ? "찾는 중…" : "묻기"}
         </button>
       </form>
+
+      <div role="tablist" aria-label="추천 범위" className="flex flex-wrap items-center gap-2">
+        <span className="text-sm opacity-60">추천 범위</span>
+        <button
+          role="tab"
+          type="button"
+          aria-selected={!includeVideos}
+          onClick={() => setIncludeVideos(false)}
+          className={tab(!includeVideos)}
+        >
+          📖 책만
+        </button>
+        <button
+          role="tab"
+          type="button"
+          aria-selected={includeVideos}
+          onClick={() => setIncludeVideos(true)}
+          className={tab(includeVideos)}
+        >
+          📖 책 + ▶️ 영상 (선택)
+        </button>
+      </div>
+
       <p className="text-xs opacity-60">
-        질문과 저장한 문장이 AI(Gemini)로 전송돼요. 무료 등급에서는 Google이 제품 개선에 쓸 수 있으니
-        민감한 내용은 넣지 마세요.
+        질문과 저장한 문장이 AI(Gemini)로 전송돼요. 민감한 내용은 넣지 마세요.
       </p>
       {error && (
         <p role="alert" className="text-red-600">
