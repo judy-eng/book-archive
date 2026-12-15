@@ -1,0 +1,198 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { addBook, addCategory, addQuote, useArchive } from "@/lib/store";
+
+const NEW_BOOK = "__new__";
+const input =
+  "w-full rounded-lg border border-black/20 bg-transparent px-3 py-2 dark:border-white/25";
+
+export default function QuoteForm() {
+  const router = useRouter();
+  const archive = useArchive();
+
+  const [bookChoice, setBookChoice] = useState("");
+  const [newTitle, setNewTitle] = useState("");
+  const [newAuthor, setNewAuthor] = useState("");
+  const [page, setPage] = useState("");
+  const [text, setText] = useState("");
+  const [memo, setMemo] = useState("");
+  const [selected, setSelected] = useState<string[]>([]);
+  const [newCategory, setNewCategory] = useState("");
+  const [error, setError] = useState("");
+
+  if (!archive) return <p className="opacity-60">불러오는 중…</p>;
+
+  // 책이 하나도 없으면 바로 새 책 등록 칸을 보여준다
+  const choice = archive.books.length === 0 ? NEW_BOOK : bookChoice;
+
+  function toggle(id: string) {
+    setSelected((cur) => (cur.includes(id) ? cur.filter((c) => c !== id) : [...cur, id]));
+  }
+
+  function handleAddCategory() {
+    if (!newCategory.trim()) return;
+    const category = addCategory(newCategory);
+    setSelected((cur) => (cur.includes(category.id) ? cur : [...cur, category.id]));
+    setNewCategory("");
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!choice) return setError("책을 선택해주세요.");
+    if (choice === NEW_BOOK && !newTitle.trim()) return setError("새 책의 제목을 입력해주세요.");
+    if (!text.trim()) return setError("필사한 문장을 입력해주세요.");
+    if (selected.length === 0) return setError("카테고리를 하나 이상 선택해주세요.");
+    const pageNumber = page.trim() === "" ? undefined : Number(page);
+    if (pageNumber !== undefined && (!Number.isInteger(pageNumber) || pageNumber < 1)) {
+      return setError("페이지는 1 이상의 숫자로 입력해주세요.");
+    }
+
+    const bookId = choice === NEW_BOOK ? addBook(newTitle, newAuthor).id : choice;
+    addQuote({ bookId, page: pageNumber, text, memo, categoryIds: selected });
+    router.push("/");
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+      <section className="flex flex-col gap-2">
+        <label htmlFor="book" className="font-medium">
+          책
+        </label>
+        {archive.books.length > 0 && (
+          <select
+            id="book"
+            className={input}
+            value={choice}
+            onChange={(e) => setBookChoice(e.target.value)}
+          >
+            <option value="">책을 선택하세요</option>
+            {archive.books.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.title}
+                {b.author ? ` — ${b.author}` : ""}
+              </option>
+            ))}
+            <option value={NEW_BOOK}>+ 새 책 등록</option>
+          </select>
+        )}
+        {choice === NEW_BOOK && (
+          <div className="flex flex-col gap-2">
+            <input
+              className={input}
+              placeholder="제목 (필수)"
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              aria-label="새 책 제목"
+            />
+            <input
+              className={input}
+              placeholder="저자 (선택)"
+              value={newAuthor}
+              onChange={(e) => setNewAuthor(e.target.value)}
+              aria-label="새 책 저자"
+            />
+          </div>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <label htmlFor="page" className="font-medium">
+          페이지 <span className="text-sm opacity-60">(선택)</span>
+        </label>
+        <input
+          id="page"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          className={input}
+          value={page}
+          onChange={(e) => setPage(e.target.value)}
+        />
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <label htmlFor="text" className="font-medium">
+          필사 문장
+        </label>
+        <textarea
+          id="text"
+          rows={5}
+          className={input}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <label htmlFor="memo" className="font-medium">
+          내 생각 <span className="text-sm opacity-60">(선택)</span>
+        </label>
+        <textarea
+          id="memo"
+          rows={3}
+          className={input}
+          value={memo}
+          onChange={(e) => setMemo(e.target.value)}
+        />
+      </section>
+
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 font-medium">카테고리 (여러 개 선택 가능)</legend>
+        <div className="flex flex-wrap gap-2">
+          {archive.categories.map((c) => (
+            <label
+              key={c.id}
+              className={`cursor-pointer rounded-full border px-3 py-1 text-sm ${
+                selected.includes(c.id)
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-black/20 dark:border-white/25"
+              }`}
+            >
+              <input
+                type="checkbox"
+                className="sr-only"
+                checked={selected.includes(c.id)}
+                onChange={() => toggle(c.id)}
+              />
+              {c.name}
+            </label>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <input
+            className={input}
+            placeholder="새 카테고리 이름"
+            value={newCategory}
+            onChange={(e) => setNewCategory(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleAddCategory();
+              }
+            }}
+            aria-label="새 카테고리 이름"
+          />
+          <button
+            type="button"
+            onClick={handleAddCategory}
+            className="shrink-0 rounded-lg border border-black/20 px-3 dark:border-white/25"
+          >
+            추가
+          </button>
+        </div>
+      </fieldset>
+
+      {error && (
+        <p role="alert" className="text-red-600">
+          {error}
+        </p>
+      )}
+
+      <button type="submit" className="rounded-lg bg-foreground py-3 text-background">
+        저장
+      </button>
+    </form>
+  );
+}
