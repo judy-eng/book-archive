@@ -2,23 +2,24 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { addBook, addCategory, addQuote, useArchive } from "@/lib/store";
+import { addBook, addCategory, addQuote, updateQuote, useArchive } from "@/lib/store";
+import type { Quote } from "@/lib/types";
 
 const NEW_BOOK = "__new__";
 const input =
   "w-full rounded-lg border border-black/20 bg-transparent px-3 py-2 dark:border-white/25";
 
-export default function QuoteForm() {
+export default function QuoteForm({ editing, onDone }: { editing?: Quote; onDone?: () => void }) {
   const router = useRouter();
   const archive = useArchive();
 
-  const [bookChoice, setBookChoice] = useState("");
+  const [bookChoice, setBookChoice] = useState(editing?.bookId ?? "");
   const [newTitle, setNewTitle] = useState("");
   const [newAuthor, setNewAuthor] = useState("");
-  const [page, setPage] = useState("");
-  const [text, setText] = useState("");
-  const [memo, setMemo] = useState("");
-  const [selected, setSelected] = useState<string[]>([]);
+  const [page, setPage] = useState(editing?.page ? String(editing.page) : "");
+  const [text, setText] = useState(editing?.text ?? "");
+  const [memo, setMemo] = useState(editing?.memo ?? "");
+  const [selected, setSelected] = useState<string[]>(editing?.categoryIds ?? []);
   const [newCategory, setNewCategory] = useState("");
   const [error, setError] = useState("");
 
@@ -50,8 +51,14 @@ export default function QuoteForm() {
     }
 
     const bookId = choice === NEW_BOOK ? addBook(newTitle, newAuthor).id : choice;
-    addQuote({ bookId, page: pageNumber, text, memo, categoryIds: selected });
-    router.push("/");
+    const fields = { bookId, page: pageNumber, text, memo, categoryIds: selected };
+    if (editing) {
+      updateQuote(editing.id, fields);
+      onDone?.();
+    } else {
+      addQuote(fields);
+      router.push("/");
+    }
   }
 
   return (

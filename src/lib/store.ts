@@ -111,3 +111,112 @@ export function addQuote(input: NewQuoteInput): Quote {
   write({ ...data, quotes: [...data.quotes, quote] });
   return quote;
 }
+
+// ---- 수정·삭제·보기 기록 ----
+export const PRACTICE_CATEGORY_ID = "default-2"; // 기본 카테고리 "실천"
+
+function mutate(fn: (data: ArchiveData) => ArchiveData) {
+  write(fn(readSnapshot()));
+}
+
+export function updateQuote(id: string, input: NewQuoteInput) {
+  mutate((d) => ({
+    ...d,
+    quotes: d.quotes.map((q) =>
+      q.id === id
+        ? {
+            ...q,
+            bookId: input.bookId,
+            page: input.page,
+            text: input.text.trim(),
+            memo: input.memo?.trim() || undefined,
+            categoryIds: input.categoryIds,
+          }
+        : q,
+    ),
+  }));
+}
+
+export function deleteQuote(id: string) {
+  mutate((d) => ({ ...d, quotes: d.quotes.filter((q) => q.id !== id) }));
+}
+
+/** 상세 보기를 열었을 때 호출: lastViewedAt과 viewCount를 갱신한다 */
+export function markViewed(id: string) {
+  const now = new Date().toISOString();
+  mutate((d) => ({
+    ...d,
+    quotes: d.quotes.map((q) =>
+      q.id === id ? { ...q, lastViewedAt: now, viewCount: q.viewCount + 1 } : q,
+    ),
+  }));
+}
+
+export function setPracticed(id: string, practiced: boolean) {
+  const now = new Date().toISOString();
+  mutate((d) => ({
+    ...d,
+    quotes: d.quotes.map((q) =>
+      q.id === id ? { ...q, practicedAt: practiced ? now : undefined } : q,
+    ),
+  }));
+}
+
+// ---- 카테고리 관리 ----
+/** 성공하면 null, 실패하면 이유를 돌려준다 */
+export function renameCategory(id: string, name: string): string | null {
+  const trimmed = name.trim();
+  if (!trimmed) return "이름을 입력해주세요.";
+  const data = readSnapshot();
+  if (data.categories.some((c) => c.id !== id && c.name === trimmed)) {
+    return "이미 있는 카테고리 이름이에요.";
+  }
+  mutate((d) => ({
+    ...d,
+    categories: d.categories.map((c) => (c.id === id ? { ...c, name: trimmed } : c)),
+  }));
+  return null;
+}
+
+/** 문장이 달린 카테고리를 지우면 그 문장에서 해당 카테고리만 빠진다 */
+export function deleteCategory(id: string) {
+  mutate((d) => ({
+    ...d,
+    categories: d.categories.filter((c) => c.id !== id),
+    quotes: d.quotes.map((q) => ({
+      ...q,
+      categoryIds: q.categoryIds.filter((c) => c !== id),
+    })),
+  }));
+}
+
+// ---- 데이터 관리 ----
+export function validateArchive(value: unknown): ArchiveData | null {
+  if (typeof value !== "object" || value === null) return null;
+  const v = value as Partial<ArchiveData>;
+  if (v.version !== 1) return null;
+  if (!Array.isArray(v.books) || !Array.isArray(v.categories) || !Array.isArray(v.quotes)) {
+    return null;
+  }
+  const ok =
+    v.books.every((b) => b && typeof b.id === "string" && typeof b.title === "string") &&
+    v.categories.every((c) => c && typeof c.id === "string" && typeof c.name === "string") &&
+    v.quotes.every(
+      (q) =>
+        q &&
+        typeof q.id === "string" &&
+        typeof q.bookId === "string" &&
+        typeof q.text === "string" &&
+        Array.isArray(q.categoryIds) &&
+        typeof q.viewCount === "number",
+    );
+  return ok ? (v as ArchiveData) : null;
+}
+
+export function replaceArchive(data: ArchiveData) {
+  write(data);
+}
+
+export function clearArchive() {
+  write(emptyArchive());
+}
