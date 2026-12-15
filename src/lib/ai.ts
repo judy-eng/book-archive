@@ -126,14 +126,16 @@ export async function readTextFromImage(opts: {
     ai.interactions.create({
       model: modelName(),
       system_instruction:
-        "너는 사진 속 글자를 옮겨 적는 도구다. 사진에 보이는 본문 글자만 줄바꿈을 살려 그대로 적는다. " +
-        "설명, 요약, 번역, 따옴표를 붙이지 않는다. 읽을 수 있는 글자가 없으면 빈 문자열만 돌려준다.",
+        "너는 책 페이지 사진 속 글자를 옮겨 적는 도구다. 본문 글자를 줄바꿈을 살려 그대로 적는다. " +
+        "쪽 번호, 머리글, 바닥글은 적지 않는다. 설명, 요약, 번역, 따옴표, 머리말을 붙이지 않는다. " +
+        "글자가 흐려서 확실하지 않은 부분도 추측해서 지어내지 말고 보이는 만큼만 적는다. " +
+        "읽을 수 있는 글자가 없으면 빈 문자열만 돌려준다.",
       input: [
         { type: "text", text: "이 사진의 글자를 그대로 옮겨 적어줘." },
         { type: "image", data: opts.base64, mime_type: opts.mimeType },
       ] as never,
       store: false,
-      generation_config: { thinking_level: "low" },
+      generation_config: { temperature: 0, thinking_level: "low" },
     }),
   );
   return (interaction.output_text ?? "").trim();

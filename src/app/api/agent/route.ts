@@ -1,20 +1,12 @@
-import { AiError, runWithTools } from "@/lib/ai";
+import { runWithTools } from "@/lib/ai";
 import { makeSearchBooks, makeSearchYoutube } from "@/lib/agent/external";
 import { runAgent, type Mode } from "@/lib/agent/run";
+import { fail, failFromError } from "@/lib/http";
 import { validateArchive } from "@/lib/validate";
 
 const MAX_MESSAGE_LENGTH = 500;
 const MAX_QUOTES = 500;
 const MAX_BODY_BYTES = 1_500_000;
-
-const STATUS: Record<AiError["code"], number> = {
-  not_configured: 503,
-  rate_limited: 429,
-  unavailable: 503,
-  bad_response: 502,
-};
-
-const fail = (message: string, status: number) => Response.json({ error: message }, { status });
 
 export async function POST(req: Request) {
   const raw = await req.text();
@@ -62,8 +54,6 @@ export async function POST(req: Request) {
     });
     return Response.json(result);
   } catch (e) {
-    if (e instanceof AiError) return fail(e.message, STATUS[e.code]);
-    console.error("agent_error", e);
-    return fail("처리 중 오류가 났어요. 잠시 뒤에 다시 시도해주세요.", 500);
+    return failFromError(e, "agent_error");
   }
 }

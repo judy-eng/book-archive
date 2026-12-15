@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { addBook, addCategory, addQuote, updateQuote, useArchive } from "@/lib/store";
 import type { Quote } from "@/lib/types";
+import PhotoToText from "./PhotoToText";
 
 const NEW_BOOK = "__new__";
 const input =
@@ -123,6 +124,7 @@ export default function QuoteForm({ editing, onDone }: { editing?: Quote; onDone
         <label htmlFor="text" className="font-medium">
           필사 문장
         </label>
+        <PhotoToText onText={(t) => setText((cur) => (cur.trim() ? `${cur.trimEnd()}\n${t}` : t))} />
         <textarea
           id="text"
           rows={5}
