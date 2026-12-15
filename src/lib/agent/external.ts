@@ -17,6 +17,18 @@ async function getJson(fetchFn: FetchFn, url: string, headers: Record<string, st
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
+/** YouTube는 제목에 &amp; &#39; 같은 HTML 코드를 섞어 보낸다 */
+export function decodeHtml(text: string): string {
+  const named: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, code: string) => {
+    if (code[0] === "#") {
+      const n = code[1].toLowerCase() === "x" ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
+      return Number.isFinite(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : m;
+    }
+    return named[code.toLowerCase()] ?? m;
+  });
+}
+
 /** 카카오 책 검색 (Daum 검색 API, GET /v3/search/book) */
 export function makeSearchBooks(apiKey: string, fetchFn: FetchFn = fetch): SearchFn {
   return async (query) => {
@@ -57,8 +69,8 @@ export function makeSearchYoutube(apiKey: string, fetchFn: FetchFn = fetch): Sea
       const id = str(it.id?.videoId);
       if (!id) continue;
       items.push({
-        title: str(it.snippet?.title),
-        by: str(it.snippet?.channelTitle),
+        title: decodeHtml(str(it.snippet?.title)),
+        by: decodeHtml(str(it.snippet?.channelTitle)),
         url: `https://www.youtube.com/watch?v=${id}`,
       });
     }
