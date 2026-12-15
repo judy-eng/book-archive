@@ -45,7 +45,7 @@ export default function AgentAnswer({
               href={r.item.url}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${card} analog-link group relative`}
+              className={`${card} group relative`}
             >
               {/* 마우스를 올리거나 키보드로 가면 나타나는 "이동" 탭 */}
               <span

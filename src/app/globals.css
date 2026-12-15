@@ -22,8 +22,3 @@ body {
   color: var(--foreground);
   font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
-
-/* 바깥 링크 위에서 쓰는 옛날 손가락 커서 (public/cursors/hand.png, 손끝이 기준점) */
-.analog-link {
-  cursor: url("/cursors/hand.png") 11 1, pointer;
-}
