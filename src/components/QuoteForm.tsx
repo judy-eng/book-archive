@@ -6,20 +6,31 @@ import { addBook, addCategory, addQuote, updateQuote, useArchive } from "@/lib/s
 import type { Quote } from "@/lib/types";
 import PhotoToText from "./PhotoToText";
 
-const NEW_BOOK = "__new__";
+export const NEW_BOOK = "__new__";
+
+/** 기록 화면을 미리 채우는 값 (예: 오늘의 새 문장에서 "필사하기") */
+export type Prefill = { text: string; bookId: string; newTitle: string; newAuthor: string; memo: string };
 const input =
   "w-full rounded-lg border border-black/20 bg-transparent px-3 py-2 dark:border-white/25";
 
-export default function QuoteForm({ editing, onDone }: { editing?: Quote; onDone?: () => void }) {
+export default function QuoteForm({
+  editing,
+  onDone,
+  prefill,
+}: {
+  editing?: Quote;
+  onDone?: () => void;
+  prefill?: Prefill;
+}) {
   const router = useRouter();
   const archive = useArchive();
 
-  const [bookChoice, setBookChoice] = useState(editing?.bookId ?? "");
-  const [newTitle, setNewTitle] = useState("");
-  const [newAuthor, setNewAuthor] = useState("");
+  const [bookChoice, setBookChoice] = useState(editing?.bookId ?? prefill?.bookId ?? "");
+  const [newTitle, setNewTitle] = useState(prefill?.newTitle ?? "");
+  const [newAuthor, setNewAuthor] = useState(prefill?.newAuthor ?? "");
   const [page, setPage] = useState(editing?.page ? String(editing.page) : "");
-  const [text, setText] = useState(editing?.text ?? "");
-  const [memo, setMemo] = useState(editing?.memo ?? "");
+  const [text, setText] = useState(editing?.text ?? prefill?.text ?? "");
+  const [memo, setMemo] = useState(editing?.memo ?? prefill?.memo ?? "");
   const [selected, setSelected] = useState<string[]>(editing?.categoryIds ?? []);
   const [newCategory, setNewCategory] = useState("");
   const [error, setError] = useState("");
