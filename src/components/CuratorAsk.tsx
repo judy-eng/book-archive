@@ -12,7 +12,11 @@ export default function CuratorAsk() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<{ answer: Answer; trace: TraceStep[] } | null>(null);
+  const [result, setResult] = useState<{
+    answer: Answer;
+    trace: TraceStep[];
+    needsClarification?: string;
+  } | null>(null);
 
   if (!archive) return null;
   const snapshot = archive;
@@ -75,6 +79,9 @@ export default function CuratorAsk() {
         <p role="alert" className="text-red-600">
           {error}
         </p>
+      )}
+      {result?.needsClarification && (
+        <p className="text-sm opacity-70">질문이 조금 모호해서 되물어요. 아래에 이어서 답해주세요.</p>
       )}
       {result && <AgentAnswer answer={result.answer} trace={result.trace} archive={archive} />}
     </section>

@@ -1,6 +1,7 @@
 // 에이전트 루프: 모델 호출 → 도구 실행 → 결과를 넣어 다시 호출. give_answer가 불리면 끝난다.
 import type { AiToolDef, AiToolResult, runWithTools } from "../ai";
 import type { ArchiveData } from "../types";
+import type { SearchFn } from "./external";
 import { listStaleQuotes, searchMyQuotes } from "./tools";
 
 export type Mode = "ask" | "today";
@@ -16,7 +17,8 @@ export type AgentAnswer = {
   myQuotes: { quoteId: string; reason: string }[];
   externalItems: ExternalItem[];
 };
-export type AgentResult = { answer: AgentAnswer; trace: TraceStep[] };
+export type AgentResult = { answer: AgentAnswer; trace: TraceStep[]; needsClarification?: string };
+export type ExternalTools = { searchBooks?: SearchFn; searchYoutube?: SearchFn };
 type RunWithTools = typeof runWithTools;
 
 export const MAX_TOOL_CALLS = 6;
@@ -55,6 +57,31 @@ const LIST_STALE_QUOTES: AiToolDef = {
       categoryNames: categoryNamesProp,
     },
     required: ["minDaysUnseen"],
+  },
+};
+
+const queryProp = { type: "string", description: "검색어" };
+
+const SEARCH_BOOKS: AiToolDef = {
+  name: "search_books",
+  description: "카카오 책 검색. 실제로 있는 책의 제목, 저자, 링크를 최대 5개 돌려준다.",
+  parameters: { type: "object", properties: { query: queryProp }, required: ["query"] },
+};
+
+const SEARCH_YOUTUBE: AiToolDef = {
+  name: "search_youtube",
+  description: "YouTube 검색. 영상 제목, 채널, 링크를 최대 5개 돌려준다.",
+  parameters: { type: "object", properties: { query: queryProp }, required: ["query"] },
+};
+
+const ASK_USER: AiToolDef = {
+  name: "ask_user",
+  description:
+    "요청이 너무 짧거나 모호해서 무엇을 찾아야 할지 모를 때, 사용자에게 한 가지를 되묻는다. 이 도구를 부르면 이번 실행이 끝난다.",
+  parameters: {
+    type: "object",
+    properties: { question: { type: "string", description: "사용자에게 물어볼 한 가지 질문" } },
+    required: ["question"],
   },
 };
 
@@ -98,7 +125,11 @@ const GIVE_ANSWER: AiToolDef = {
 };
 
 // ---- 시스템 프롬프트 (PLAN.md 4.4) ----
-export function buildSystemPrompt(mode: Mode, today: string): string {
+export function buildSystemPrompt(
+  mode: Mode,
+  today: string,
+  available: { books: boolean; youtube: boolean } = { books: false, youtube: false },
+): string {
   const common = `너는 "문장 큐레이터"다. 사용자가 필사해 모아둔 문장을 지금 상황에 맞게 다시 만나게 해주는 도우미다.
 오늘 날짜: ${today}
 항상 한국어로, 따뜻하지만 짧게 말한다.
@@ -119,14 +150,21 @@ export function buildSystemPrompt(mode: Mode, today: string): string {
 - myQuotes에는 문장 1개만 넣는다.`;
   }
 
+  const names = [available.books && "search_books(책)", available.youtube && "search_youtube(영상)"].filter(Boolean);
+  const externalRule =
+    names.length > 0
+      ? `관련 문장이 부족할 때만 바깥 자료를 찾는다: ${names.join(", ")}. 사용자가 "책 추천해줘"나 "영상"처럼 바깥 자료를 직접 요청하면 예외로 바로 쓴다. 바깥 자료에는 왜 이 자료인지 이유를 붙인다.`
+      : "지금은 바깥 자료(책, 영상) 도구가 없다. 관련 문장이 부족하면 부족하다고 솔직하게 말하고 myQuotes는 비워도 된다. externalItems는 빈 배열로 둔다.";
+
   return `${common}
 
 [판단 규칙]
 1. 항상 내 아카이브를 먼저 찾는다 (search_my_quotes). 사용자의 말에서 관련 키워드를 스스로 넓혀서 넣는다. 예: "외로움"이면 ["외로움","혼자","고독","쓸쓸"]. 첫 검색 결과가 부족하면 다른 키워드로 다시 찾아본다.
-2. 관련 문장이 2개 이상이면 그중 오래 안 본 문장(daysUnseen이 큰 것)을 우선해서 고른다. 오래 안 본 문장을 찾고 싶으면 list_stale_quotes도 쓸 수 있다.
-3. 지금은 바깥 자료(책, 영상) 도구가 없다. 관련 문장이 부족하면 부족하다고 솔직하게 말하고 myQuotes는 비워도 된다. externalItems는 빈 배열로 둔다.
-4. 링크는 쓰지 않는다.
-5. 고른 문장은 0~3개.`;
+2. 관련 문장이 2개 이상이면 바깥 자료를 찾지 않고, 그중 오래 안 본 문장(daysUnseen이 큰 것)을 우선해서 고른다. 오래 안 본 문장을 찾고 싶으면 list_stale_quotes도 쓸 수 있다.
+3. ${externalRule}
+4. 요청이 한두 글자이거나 무슨 뜻인지 모호하면 먼저 ask_user로 한 가지만 되묻는다 (이 경우 다른 도구는 쓰지 않는다).
+5. 링크는 도구 결과에 있던 URL만 쓴다. 직접 만든 URL은 금지한다.
+6. 고른 내 문장은 0~3개, 바깥 자료는 0~4개.`;
 }
 
 // ---- 도구 실행 ----
@@ -134,12 +172,13 @@ function strings(v: unknown): string[] | undefined {
   return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : undefined;
 }
 
-function runTool(
+async function runTool(
   name: string,
   args: Record<string, unknown>,
   archive: ArchiveData,
   now: number,
-): { result: unknown; summary: string } | null {
+  external: ExternalTools,
+): Promise<{ result: unknown; summary: string } | null> {
   if (name === "search_my_quotes") {
     const keywords = strings(args.keywords) ?? [];
     const categoryNames = strings(args.categoryNames);
@@ -156,6 +195,20 @@ function runTool(
     const categoryNames = strings(args.categoryNames);
     const r = listStaleQuotes(archive, { minDaysUnseen: min, categoryNames }, now);
     return { result: r, summary: `오래 안 본 문장 찾기 (${min}일 이상) → ${r.count}개 찾음` };
+  }
+  if (name === "search_books" || name === "search_youtube") {
+    const fn = name === "search_books" ? external.searchBooks : external.searchYoutube;
+    const label = name === "search_books" ? "책 검색" : "영상 검색";
+    const query = typeof args.query === "string" ? args.query.trim().slice(0, 100) : "";
+    if (!fn) return { result: { error: "이 도구는 지금 쓸 수 없어요." }, summary: `${label}: 쓸 수 없어요` };
+    if (!query) return { result: { error: "query가 비어 있어요." }, summary: `${label}: 검색어가 비어 있어요` };
+    try {
+      const r = await fn(query);
+      return { result: r, summary: `${label} "${query}" → ${r.count}개 찾음` };
+    } catch (e) {
+      const why = e instanceof Error ? e.message : "알 수 없는 오류";
+      return { result: { error: why }, summary: `${label} "${query}" → 실패 (${why})` };
+    }
   }
   return null;
 }
@@ -232,9 +285,11 @@ export async function runAgent(opts: {
   message?: string;
   archive: ArchiveData;
   ai: { runWithTools: RunWithTools };
+  external?: ExternalTools;
   now?: number;
 }): Promise<AgentResult> {
   const { mode, archive, ai } = opts;
+  const external = opts.external ?? {};
   const now = opts.now ?? Date.now();
   const trace: TraceStep[] = [];
 
@@ -245,8 +300,19 @@ export async function runAgent(opts: {
     };
   }
 
-  const system = buildSystemPrompt(mode, new Date(now).toISOString().slice(0, 10));
-  const searchTools = mode === "today" ? [LIST_STALE_QUOTES] : [SEARCH_MY_QUOTES, LIST_STALE_QUOTES];
+  const available = { books: Boolean(external.searchBooks), youtube: Boolean(external.searchYoutube) };
+  const system = buildSystemPrompt(mode, new Date(now).toISOString().slice(0, 10), available);
+  const searchTools =
+    mode === "today"
+      ? [LIST_STALE_QUOTES]
+      : [
+          SEARCH_MY_QUOTES,
+          LIST_STALE_QUOTES,
+          ...(available.books ? [SEARCH_BOOKS] : []),
+          ...(available.youtube ? [SEARCH_YOUTUBE] : []),
+          ASK_USER,
+        ];
+  let usedExternal = false;
   const allowedUrls = new Set<string>();
 
   let history: readonly unknown[] | undefined;
@@ -271,7 +337,22 @@ export async function runAgent(opts: {
 
     const answerCall = turnResult.toolCalls.find((c) => c.name === "give_answer");
     if (answerCall) {
+      if (mode === "ask" && !usedExternal) {
+        trace.push({ tool: "판단", input: null, summary: "바깥 검색 안 함" });
+      }
       return { answer: sanitizeAnswer(answerCall.args, archive, mode, allowedUrls, trace), trace };
+    }
+
+    const askCall = turnResult.toolCalls.find((c) => c.name === "ask_user");
+    if (askCall && mode === "ask") {
+      const q = typeof askCall.args.question === "string" ? askCall.args.question.trim() : "";
+      const question = q || "어떤 문장이나 상황을 찾고 있는지 조금 더 알려주실래요?";
+      trace.push({ tool: "ask_user", input: askCall.args, summary: `되물음: ${question}` });
+      return {
+        answer: { summary: question, myQuotes: [], externalItems: [] },
+        trace,
+        needsClarification: question,
+      };
     }
 
     if (turnResult.toolCalls.length === 0) {
@@ -296,7 +377,8 @@ export async function runAgent(opts: {
         continue;
       }
       toolCount++;
-      const ran = runTool(call.name, call.args, archive, now);
+      const ran = await runTool(call.name, call.args, archive, now, external);
+      if (call.name === "search_books" || call.name === "search_youtube") usedExternal = true;
       if (!ran) {
         results.push({ callId: call.id, name: call.name, result: { error: "알 수 없는 도구예요." } });
         trace.push({ tool: call.name, input: call.args, summary: "알 수 없는 도구라서 실행하지 않았어요" });

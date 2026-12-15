@@ -1,4 +1,5 @@
 import { AiError, runWithTools } from "@/lib/ai";
+import { makeSearchBooks, makeSearchYoutube } from "@/lib/agent/external";
 import { runAgent, type Mode } from "@/lib/agent/run";
 import { validateArchive } from "@/lib/validate";
 
@@ -45,7 +46,20 @@ export async function POST(req: Request) {
   }
 
   try {
-    const result = await runAgent({ mode: mode as Mode, message, archive, ai: { runWithTools } });
+    // 키가 있는 바깥 검색 도구만 켠다
+    const kakaoKey = process.env.KAKAO_REST_API_KEY;
+    const youtubeKey = process.env.YOUTUBE_API_KEY;
+    const external = {
+      searchBooks: kakaoKey ? makeSearchBooks(kakaoKey) : undefined,
+      searchYoutube: youtubeKey ? makeSearchYoutube(youtubeKey) : undefined,
+    };
+    const result = await runAgent({
+      mode: mode as Mode,
+      message,
+      archive,
+      ai: { runWithTools },
+      external,
+    });
     return Response.json(result);
   } catch (e) {
     if (e instanceof AiError) return fail(e.message, STATUS[e.code]);
