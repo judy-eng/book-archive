@@ -45,9 +45,16 @@ export default function AgentAnswer({
               href={r.item.url}
               target="_blank"
               rel="noopener noreferrer"
-              className={card}
+              className={`${card} analog-link group relative`}
             >
-              <p className="font-medium">
+              {/* 마우스를 올리거나 키보드로 가면 나타나는 "이동" 탭 */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-3 right-4 rounded-t-md bg-sky-500 px-2.5 py-0.5 text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+              >
+                이동
+              </span>
+              <p className="font-medium decoration-2 underline-offset-4 group-hover:text-sky-600 group-hover:underline group-focus-visible:text-sky-600 group-focus-visible:underline dark:group-hover:text-sky-400 dark:group-focus-visible:text-sky-400">
                 {r.item.type === "book" ? "📖" : "▶️"} {r.item.title}
               </p>
               {r.item.reason && <p className="mt-1 text-sm">{r.item.reason}</p>}
