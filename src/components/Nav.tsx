@@ -3,6 +3,25 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+function HomeIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M3 11.5 12 4l9 7.5" />
+      <path d="M5 10v10h5v-6h4v6h5V10" />
+    </svg>
+  );
+}
+
 const links = [
   { href: "/browse", label: "모아보기" },
   { href: "/search", label: "검색" },
@@ -14,12 +33,24 @@ export function NavView({ pathname }: { pathname: string | null }) {
   const isActive = (href: string) =>
     pathname !== null && (pathname === href || pathname.startsWith(`${href}/`));
   const recordActive = pathname === "/quotes/new";
+  const homeActive = pathname === "/";
 
   return (
     <header className="border-b border-black/10 dark:border-white/15">
       <nav className="mx-auto flex max-w-2xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3">
         <Link href="/" className="mr-auto font-semibold">
           필사 아카이브
+        </Link>
+        <Link
+          href="/"
+          aria-current={homeActive ? "page" : undefined}
+          className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm transition-colors ${
+            homeActive
+              ? "bg-foreground font-medium text-background"
+              : "hover:bg-black/5 dark:hover:bg-white/10"
+          }`}
+        >
+          <HomeIcon />홈
         </Link>
         {links.map((l) => {
           const active = isActive(l.href);
