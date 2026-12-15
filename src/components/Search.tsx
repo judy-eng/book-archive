@@ -39,7 +39,7 @@ export default function Search() {
           <p className="text-sm opacity-60">{results.length}개</p>
           <ul className="flex flex-col gap-3">
             {results.map((q) => (
-              <QuoteCard key={q.id} quote={q} archive={archive} />
+              <QuoteCard key={q.id} quote={q} archive={archive} highlight={terms} />
             ))}
           </ul>
         </>
