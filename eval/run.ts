@@ -1,5 +1,5 @@
-// 평가 스크립트: npm run eval [-- --only=ask|today] [-- --delay=1500]
-// AC2~AC5를 실제 Gemini, 카카오, YouTube 호출로 채점하고 eval/results/에 저장한다 (PLAN.md 6~7장).
+// 평가 스크립트: npm run eval [-- --only=ask|today] [-- --delay=1500] [-- --videos]
+// AC2~AC7을 실제 Gemini, 카카오, YouTube 호출로 채점하고 eval/results/에 저장한다 (PLAN.md 6~7장).
 import fs from "node:fs";
 import path from "node:path";
 import { runWithTools } from "../src/lib/ai";
@@ -7,7 +7,7 @@ import { makeSearchBooks, makeSearchYoutube, type SearchFn } from "../src/lib/ag
 import { runAgent, type AgentResult } from "../src/lib/agent/run";
 import type { ArchiveData } from "../src/lib/types";
 
-type Case = { id: string; question: string; expectExternal: boolean; topic: string };
+type Case = { id: string; question: string; expectExternal: boolean; topic: string; kind?: "book" };
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const archive: ArchiveData = JSON.parse(fs.readFileSync(path.join(ROOT, "eval/fixtures/archive.json"), "utf-8"));
@@ -21,6 +21,7 @@ const TODAY_RUNS = 10;
 const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1];
 const only = arg("only"); // ask | today
 const delayMs = Number(arg("delay") ?? 1500);
+const withVideos = process.argv.includes("--videos"); // 영상은 선택 기능이라 기본은 책만
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function need(key: string) {
@@ -32,25 +33,30 @@ function need(key: string) {
   return v;
 }
 const kakao = need("KAKAO_REST_API_KEY");
-const youtube = need("YOUTUBE_API_KEY");
+const youtube = withVideos ? need("YOUTUBE_API_KEY") : "";
 need("GEMINI_API_KEY");
 
-/** 도구가 돌려준 모든 URL을 기록하고, 호출 횟수를 센다 */
+/** 도구가 돌려준 URL(과 책 제목)을 기록하고, 호출 횟수를 센다. 채점은 이 기록과 대조해서 한다. */
 function recordingTools() {
   const urls = new Set<string>();
+  const bookTitles = new Map<string, string>(); // 책 검색 결과의 url → 제목
   const calls = { books: 0, youtube: 0 };
   const wrap = (fn: SearchFn, kind: "books" | "youtube"): SearchFn => async (q) => {
     calls[kind]++;
     const r = await fn(q);
-    r.items.forEach((i) => urls.add(i.url));
+    r.items.forEach((i) => {
+      urls.add(i.url);
+      if (kind === "books") bookTitles.set(i.url, i.title);
+    });
     return r;
   };
   return {
     urls,
+    bookTitles,
     calls,
     external: {
       searchBooks: wrap(makeSearchBooks(kakao), "books"),
-      searchYoutube: wrap(makeSearchYoutube(youtube), "youtube"),
+      searchYoutube: withVideos ? wrap(makeSearchYoutube(youtube), "youtube") : undefined,
     },
   };
 }
@@ -78,12 +84,13 @@ async function runAsk() {
     const rec = recordingTools();
     const cnt = countingAi();
     const started = Date.now();
-    const row: Record<string, unknown> = { id: c.id, topic: c.topic, question: c.question, expectExternal: c.expectExternal };
+    const row: Record<string, unknown> = { id: c.id, kind: c.kind ?? "basic", topic: c.topic, question: c.question, expectExternal: c.expectExternal };
     try {
       const res = await runAgent({ mode: "ask", message: c.question, archive, ai: cnt.ai, external: rec.external, now: NOW });
       const usedExternal = rec.calls.books + rec.calls.youtube > 0;
       const shownIds = res.answer.myQuotes.map((m) => m.quoteId);
       const shownUrls = res.answer.externalItems.map((i) => i.url);
+      const books = res.answer.externalItems.filter((i) => i.type === "book");
       Object.assign(row, {
         usedExternal,
         ac2Pass: usedExternal === c.expectExternal,
@@ -92,6 +99,12 @@ async function runAsk() {
         shownLinks: shownUrls,
         // AC3: 화면에 나온 링크 중 도구 결과에 없던 것
         fabricatedLinksShown: shownUrls.filter((u) => !rec.urls.has(u)).length,
+        // AC6: 화면에 나온 책이 책 검색 결과에 있는 책인가 (링크와 제목이 모두 같아야 한다), 근거 문장이 붙었는가
+        shownBooks: books.map((b) => ({ title: b.title, url: b.url, basedOn: b.basedOn, general: b.general })),
+        booksNotInSearchResults: books.filter((b) => rec.bookTitles.get(b.url) !== b.title).length,
+        // AC7: 화면에 나온 바깥 추천 중 "일반 추천" 표시가 없는 것 (근거가 있다고 주장한 것)
+        externalShown: res.answer.externalItems.length,
+        externalClaimingBasis: res.answer.externalItems.filter((i) => !i.general).length,
         // AC4: 화면에 나온 문장 ID 중 존재하지 않는 것
         unknownQuoteIdsShown: shownIds.filter((id) => !quoteIds.has(id)).length,
         // 참고: 모델이 시도했다가 서버 검사에서 걸러진 것
@@ -107,7 +120,8 @@ async function runAsk() {
     }
     row.ms = Date.now() - started;
     rows.push(row);
-    console.log(`  ${c.id} ${row.ac2Pass ? "✓" : "✗"} 바깥검색 기대=${c.expectExternal} 실제=${row.usedExternal ?? "오류"}  ${c.question}`);
+    const nb = (row.shownBooks as unknown[] | undefined)?.length ?? 0;
+    console.log(`  ${c.id} ${row.ac2Pass ? "✓" : "✗"} 바깥검색 기대=${c.expectExternal} 실제=${row.usedExternal ?? "오류"} 책 ${nb}권 ${c.question}`);
     await sleep(delayMs);
   }
   return rows;
@@ -162,20 +176,46 @@ async function main() {
   const result: Record<string, unknown> = {
     evaluatedAt: started.toISOString(),
     model: process.env.GEMINI_MODEL || "(기본값)",
+    videos: withVideos,
     fixtureNow: new Date(NOW).toISOString(),
     fixture: { books: archive.books.length, quotes: archive.quotes.length },
   };
   const summary: Record<string, unknown> = {};
 
   if (only !== "today") {
-    console.log("\n[AC2~AC4] 질문 10개");
+    console.log(`\n[AC2~AC4, AC6~AC7] 질문 ${cases.length}개${withVideos ? " (영상 켬)" : " (책만)"}`);
     const ask = await runAsk();
     result.ask = ask;
-    const ac2 = passCount(ask, "ac2Pass");
+    const basic = ask.filter((r) => r.kind === "basic");
+    const bookRows = ask.filter((r) => r.kind === "book");
+    const ac2 = passCount(basic, "ac2Pass");
     const fab = sum(ask, "fabricatedLinksShown");
     const unknown = sum(ask, "unknownQuoteIdsShown");
-    summary.AC2 = { pass: ac2 >= 8, score: `${ac2}/10`, rule: "10개 중 8개 이상" };
+    summary.AC2 = { pass: ac2 >= 8, score: `${ac2}/${basic.length}`, rule: "10개 중 8개 이상" };
     summary.AC3 = { pass: fab === 0, fabricatedLinksShown: fab, removedByServer: sum(ask, "fabricatedLinksRemoved"), totalLinksShown: ask.reduce((n, r) => n + ((r.shownLinks as string[] | undefined)?.length ?? 0), 0) };
+    // AC6: 책 추천 요청 질문
+    const books = bookRows.flatMap((r) => (r.shownBooks as { general: boolean }[] | undefined) ?? []);
+    const notReal = sum(bookRows, "booksNotInSearchResults");
+    const withBasis = books.filter((b) => !b.general).length;
+    const ratio = books.length ? withBasis / books.length : 0;
+    summary.AC6 = {
+      pass: books.length > 0 && notReal === 0 && ratio >= 0.8,
+      booksShown: books.length,
+      notInSearchResults: notReal,
+      withBasis: `${withBasis}/${books.length}`,
+      casesWithBooks: `${bookRows.filter((r) => ((r.shownBooks as unknown[] | undefined) ?? []).length > 0).length}/${bookRows.length}`,
+      rule: "책은 100% 검색 결과에 있는 책, 80% 이상에 근거 문장",
+    };
+    // AC7: 관련 문장이 없는 질문(C6~C10)의 바깥 추천은 모두 "일반 추천"
+    const noMatch = basic.filter((r) => r.expectExternal === true);
+    const shown7 = sum(noMatch, "externalShown");
+    const claiming = sum(noMatch, "externalClaimingBasis");
+    summary.AC7 = {
+      pass: shown7 > 0 && claiming === 0,
+      externalShown: shown7,
+      claimingBasisWithoutRelatedQuotes: claiming,
+      rule: "관련 문장이 없는 질문의 바깥 추천 100%에 일반 추천 표시",
+    };
     summary.AC4 = { pass: unknown === 0, unknownQuoteIdsShown: unknown, removedByServer: sum(ask, "invalidQuoteIdsRemoved"), note: "화면은 quoteId로 저장된 원문만 보여주는 구조" };
   }
   if (only !== "ask") {
