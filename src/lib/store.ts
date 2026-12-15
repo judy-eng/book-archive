@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { ArchiveData, Book, Category, Quote } from "./types";
+export { validateArchive } from "./validate";
 
 export const STORAGE_KEY = "pilsa-archive-v1";
 
@@ -191,32 +192,21 @@ export function deleteCategory(id: string) {
 }
 
 // ---- 데이터 관리 ----
-export function validateArchive(value: unknown): ArchiveData | null {
-  if (typeof value !== "object" || value === null) return null;
-  const v = value as Partial<ArchiveData>;
-  if (v.version !== 1) return null;
-  if (!Array.isArray(v.books) || !Array.isArray(v.categories) || !Array.isArray(v.quotes)) {
-    return null;
-  }
-  const ok =
-    v.books.every((b) => b && typeof b.id === "string" && typeof b.title === "string") &&
-    v.categories.every((c) => c && typeof c.id === "string" && typeof c.name === "string") &&
-    v.quotes.every(
-      (q) =>
-        q &&
-        typeof q.id === "string" &&
-        typeof q.bookId === "string" &&
-        typeof q.text === "string" &&
-        Array.isArray(q.categoryIds) &&
-        typeof q.viewCount === "number",
-    );
-  return ok ? (v as ArchiveData) : null;
-}
-
 export function replaceArchive(data: ArchiveData) {
   write(data);
 }
 
 export function clearArchive() {
   write(emptyArchive());
+}
+
+/** 에이전트가 보여준 문장의 lastViewedAt을 갱신한다 (조회 수는 올리지 않는다) */
+export function touchViewed(ids: string[]) {
+  if (ids.length === 0) return;
+  const now = new Date().toISOString();
+  const set = new Set(ids);
+  mutate((d) => ({
+    ...d,
+    quotes: d.quotes.map((q) => (set.has(q.id) ? { ...q, lastViewedAt: now } : q)),
+  }));
 }
