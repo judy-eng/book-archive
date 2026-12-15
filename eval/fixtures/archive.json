@@ -1,0 +1,582 @@
+{
+ "version": 1,
+ "books": [
+  {
+   "id": "b1",
+   "title": "하늘과 바람과 별과 시",
+   "author": "윤동주",
+   "createdAt": "2026-07-29T15:00:00.000Z"
+  },
+  {
+   "id": "b2",
+   "title": "진달래꽃",
+   "author": "김소월",
+   "createdAt": "2026-07-29T15:00:00.000Z"
+  },
+  {
+   "id": "b3",
+   "title": "님의 침묵",
+   "author": "한용운",
+   "createdAt": "2026-07-29T15:00:00.000Z"
+  },
+  {
+   "id": "b4",
+   "title": "[샘플] 마음 노트",
+   "author": "직접 씀",
+   "createdAt": "2026-07-29T15:00:00.000Z"
+  },
+  {
+   "id": "b5",
+   "title": "[샘플] 관계 노트",
+   "author": "직접 씀",
+   "createdAt": "2026-07-29T15:00:00.000Z"
+  },
+  {
+   "id": "b6",
+   "title": "[샘플] 습관 노트",
+   "author": "직접 씀",
+   "createdAt": "2026-07-29T15:00:00.000Z"
+  }
+ ],
+ "categories": [
+  {
+   "id": "default-1",
+   "name": "감정",
+   "isDefault": true
+  },
+  {
+   "id": "default-2",
+   "name": "실천",
+   "isDefault": true
+  },
+  {
+   "id": "default-3",
+   "name": "다시 읽기",
+   "isDefault": true
+  },
+  {
+   "id": "default-4",
+   "name": "재미있는 표현",
+   "isDefault": true
+  }
+ ],
+ "quotes": [
+  {
+   "id": "q01",
+   "bookId": "b1",
+   "page": 68,
+   "text": "별 하나에 추억과 별 하나에 사랑과 별 하나에 쓸쓸함과",
+   "categoryIds": [
+    "default-1",
+    "default-4"
+   ],
+   "createdAt": "2026-08-18T15:00:00.000Z",
+   "viewCount": 3,
+   "lastViewedAt": "2026-10-02T15:00:00.000Z"
+  },
+  {
+   "id": "q02",
+   "bookId": "b4",
+   "page": 3,
+   "text": "혼자 있는 시간이 길어질수록 외로움은 나를 비추는 거울이 된다.",
+   "categoryIds": [
+    "default-1",
+    "default-3"
+   ],
+   "createdAt": "2026-09-07T15:00:00.000Z",
+   "viewCount": 2,
+   "memo": "외로울 때 다시 읽기",
+   "lastViewedAt": "2026-10-15T15:00:00.000Z"
+  },
+  {
+   "id": "q03",
+   "bookId": "b4",
+   "page": 5,
+   "text": "외로움은 사람이 없어서가 아니라 마음을 나눌 사람이 없을 때 생긴다.",
+   "categoryIds": [
+    "default-1"
+   ],
+   "createdAt": "2026-09-12T15:00:00.000Z",
+   "viewCount": 5,
+   "lastViewedAt": "2026-12-12T15:00:00.000Z"
+  },
+  {
+   "id": "q04",
+   "bookId": "b4",
+   "page": 8,
+   "text": "쓸쓸한 저녁에는 불을 하나 더 켜고 따뜻한 차를 끓인다.",
+   "categoryIds": [
+    "default-1",
+    "default-2"
+   ],
+   "createdAt": "2026-09-17T15:00:00.000Z",
+   "viewCount": 1,
+   "lastViewedAt": "2026-11-01T15:00:00.000Z"
+  },
+  {
+   "id": "q05",
+   "bookId": "b4",
+   "page": 12,
+   "text": "혼자라는 말과 고독이라는 말 사이에는 선택이라는 차이가 있다.",
+   "categoryIds": [
+    "default-1",
+    "default-3"
+   ],
+   "createdAt": "2026-09-22T15:00:00.000Z",
+   "viewCount": 0
+  },
+  {
+   "id": "q06",
+   "bookId": "b5",
+   "page": 2,
+   "text": "모든 사람에게 좋은 사람이 되려다 나에게 나쁜 사람이 된다.",
+   "categoryIds": [
+    "default-1",
+    "default-3"
+   ],
+   "createdAt": "2026-08-28T15:00:00.000Z",
+   "viewCount": 4,
+   "memo": "관계에 지칠 때",
+   "lastViewedAt": "2026-09-27T15:00:00.000Z"
+  },
+  {
+   "id": "q07",
+   "bookId": "b5",
+   "page": 4,
+   "text": "관계에 지친 날에는 연락을 줄이고 안부만 남긴다.",
+   "categoryIds": [
+    "default-1",
+    "default-2"
+   ],
+   "createdAt": "2026-09-07T15:00:00.000Z",
+   "viewCount": 2,
+   "lastViewedAt": "2026-10-27T15:00:00.000Z"
+  },
+  {
+   "id": "q08",
+   "bookId": "b5",
+   "page": 7,
+   "text": "거리를 두는 것은 미워해서가 아니라 오래 보기 위해서다.",
+   "categoryIds": [
+    "default-1"
+   ],
+   "createdAt": "2026-10-07T15:00:00.000Z",
+   "viewCount": 3,
+   "lastViewedAt": "2026-12-13T15:00:00.000Z"
+  },
+  {
+   "id": "q09",
+   "bookId": "b5",
+   "page": 9,
+   "text": "사람은 고쳐 쓰는 것이 아니라 알아가는 것이다.",
+   "categoryIds": [
+    "default-1",
+    "default-3"
+   ],
+   "createdAt": "2026-10-12T15:00:00.000Z",
+   "viewCount": 1,
+   "lastViewedAt": "2026-11-08T15:00:00.000Z"
+  },
+  {
+   "id": "q10",
+   "bookId": "b5",
+   "page": 11,
+   "text": "상처 주는 말은 쉽게 잊히지 않으니, 건네기 전에 한 번 숨을 고른다.",
+   "categoryIds": [
+    "default-2",
+    "default-1"
+   ],
+   "createdAt": "2026-10-17T15:00:00.000Z",
+   "viewCount": 1,
+   "lastViewedAt": "2026-11-13T15:00:00.000Z"
+  },
+  {
+   "id": "q11",
+   "bookId": "b6",
+   "page": 1,
+   "text": "시작이 반이라는 말은 반만 하고 멈춰도 괜찮다는 위로이기도 하다.",
+   "categoryIds": [
+    "default-2",
+    "default-1"
+   ],
+   "createdAt": "2026-09-19T15:00:00.000Z",
+   "viewCount": 2,
+   "lastViewedAt": "2026-10-07T15:00:00.000Z"
+  },
+  {
+   "id": "q12",
+   "bookId": "b6",
+   "page": 3,
+   "text": "오늘 할 일을 십 분만 해보자. 십 분이 지나면 계속할지 정한다.",
+   "categoryIds": [
+    "default-2"
+   ],
+   "createdAt": "2026-09-27T15:00:00.000Z",
+   "viewCount": 1,
+   "memo": "미룰 때 쓰는 방법",
+   "lastViewedAt": "2026-11-05T15:00:00.000Z"
+  },
+  {
+   "id": "q13",
+   "bookId": "b6",
+   "page": 5,
+   "text": "내일의 나는 오늘의 나보다 부지런하지 않다.",
+   "categoryIds": [
+    "default-2",
+    "default-4"
+   ],
+   "createdAt": "2026-10-02T15:00:00.000Z",
+   "viewCount": 3,
+   "lastViewedAt": "2026-12-10T15:00:00.000Z"
+  },
+  {
+   "id": "q14",
+   "bookId": "b6",
+   "page": 8,
+   "text": "큰 계획보다 작은 첫걸음 하나가 방향을 바꾼다.",
+   "categoryIds": [
+    "default-2",
+    "default-3"
+   ],
+   "createdAt": "2026-10-05T15:00:00.000Z",
+   "viewCount": 2,
+   "lastViewedAt": "2026-10-22T15:00:00.000Z",
+   "practicedAt": "2026-11-26T15:00:00.000Z"
+  },
+  {
+   "id": "q15",
+   "bookId": "b6",
+   "page": 10,
+   "text": "미루는 것은 게으름이 아니라 두려움의 다른 이름일 때가 많다.",
+   "categoryIds": [
+    "default-1",
+    "default-2"
+   ],
+   "createdAt": "2026-10-27T15:00:00.000Z",
+   "viewCount": 4,
+   "lastViewedAt": "2026-12-14T15:00:00.000Z"
+  },
+  {
+   "id": "q16",
+   "bookId": "b2",
+   "page": 24,
+   "text": "나 보기가 역겨워 가실 때에는 말없이 고이 보내 드리오리다",
+   "categoryIds": [
+    "default-1"
+   ],
+   "createdAt": "2026-08-08T15:00:00.000Z",
+   "viewCount": 3,
+   "lastViewedAt": "2026-09-17T15:00:00.000Z"
+  },
+  {
+   "id": "q17",
+   "bookId": "b2",
+   "page": 25,
+   "text": "죽어도 아니 눈물 흘리오리다",
+   "categoryIds": [
+    "default-1",
+    "default-3"
+   ],
+   "createdAt": "2026-08-08T15:00:00.000Z",
+   "viewCount": 2,
+   "lastViewedAt": "2026-10-11T15:00:00.000Z"
+  },
+  {
+   "id": "q18",
+   "bookId": "b3",
+   "page": 3,
+   "text": "아아 님은 갔지마는 나는 님을 보내지 아니하였습니다",
+   "categoryIds": [
+    "default-1",
+    "default-3"
+   ],
+   "createdAt": "2026-08-23T15:00:00.000Z",
+   "viewCount": 2,
+   "memo": "이별을 받아들이지 않는 마음",
+   "lastViewedAt": "2026-10-29T15:00:00.000Z"
+  },
+  {
+   "id": "q19",
+   "bookId": "b3",
+   "page": 4,
+   "text": "제 곡조를 못 이기는 사랑의 노래는 님의 침묵을 휩싸고 돕니다",
+   "categoryIds": [
+    "default-1",
+    "default-4"
+   ],
+   "createdAt": "2026-08-23T15:00:00.000Z",
+   "viewCount": 5,
+   "lastViewedAt": "2026-12-08T15:00:00.000Z"
+  },
+  {
+   "id": "q20",
+   "bookId": "b4",
+   "page": 15,
+   "text": "떠난 사람의 빈자리는 시간이 메우는 것이 아니라 익숙해지는 것이다.",
+   "categoryIds": [
+    "default-1"
+   ],
+   "createdAt": "2026-11-01T15:00:00.000Z",
+   "viewCount": 0
+  },
+  {
+   "id": "q21",
+   "bookId": "b4",
+   "page": 18,
+   "text": "걱정의 대부분은 일어나지 않을 일에 대한 예행연습이다.",
+   "categoryIds": [
+    "default-1",
+    "default-3"
+   ],
+   "createdAt": "2026-11-06T15:00:00.000Z",
+   "viewCount": 2,
+   "lastViewedAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+   "id": "q22",
+   "bookId": "b1",
+   "page": 11,
+   "text": "죽는 날까지 하늘을 우러러 한 점 부끄럼이 없기를",
+   "categoryIds": [
+    "default-3",
+    "default-2"
+   ],
+   "createdAt": "2026-08-03T15:00:00.000Z",
+   "viewCount": 4,
+   "lastViewedAt": "2026-09-07T15:00:00.000Z"
+  },
+  {
+   "id": "q23",
+   "bookId": "b4",
+   "page": 20,
+   "text": "불안한 밤에는 숨을 길게 내쉬고 지금 이 순간으로 돌아온다.",
+   "categoryIds": [
+    "default-2",
+    "default-1"
+   ],
+   "createdAt": "2026-11-08T15:00:00.000Z",
+   "viewCount": 2,
+   "lastViewedAt": "2026-12-04T15:00:00.000Z",
+   "practicedAt": "2026-11-11T15:00:00.000Z"
+  },
+  {
+   "id": "q24",
+   "bookId": "b4",
+   "page": 22,
+   "text": "모르는 것을 두려워하기보다 모르는 채로 한 걸음 내딛는다.",
+   "categoryIds": [
+    "default-2"
+   ],
+   "createdAt": "2026-11-16T15:00:00.000Z",
+   "viewCount": 1,
+   "lastViewedAt": "2026-11-15T15:00:00.000Z"
+  },
+  {
+   "id": "q25",
+   "bookId": "b4",
+   "page": 24,
+   "text": "지금 할 수 있는 일만 하고 나머지는 내일의 나에게 맡긴다.",
+   "categoryIds": [
+    "default-2",
+    "default-1"
+   ],
+   "createdAt": "2026-11-21T15:00:00.000Z",
+   "viewCount": 2,
+   "lastViewedAt": "2026-12-11T15:00:00.000Z"
+  },
+  {
+   "id": "q26",
+   "bookId": "b6",
+   "page": 12,
+   "text": "아침에 마시는 물 한 잔이 하루의 첫 감사가 된다.",
+   "categoryIds": [
+    "default-2"
+   ],
+   "createdAt": "2026-10-17T15:00:00.000Z",
+   "viewCount": 1,
+   "lastViewedAt": "2026-11-18T15:00:00.000Z"
+  },
+  {
+   "id": "q27",
+   "bookId": "b6",
+   "page": 13,
+   "text": "작은 것에 고마워하는 습관이 큰 불행을 막는다.",
+   "categoryIds": [
+    "default-1",
+    "default-3"
+   ],
+   "createdAt": "2026-10-19T15:00:00.000Z",
+   "viewCount": 2,
+   "lastViewedAt": "2026-12-01T15:00:00.000Z"
+  },
+  {
+   "id": "q28",
+   "bookId": "b6",
+   "page": 14,
+   "text": "창밖 햇살은 오늘도 공짜로 찾아온다.",
+   "categoryIds": [
+    "default-4"
+   ],
+   "createdAt": "2026-10-22T15:00:00.000Z",
+   "viewCount": 0
+  },
+  {
+   "id": "q29",
+   "bookId": "b6",
+   "page": 15,
+   "text": "하루가 길게 느껴지는 날도 한 달이 지나면 짧은 추억이 된다.",
+   "categoryIds": [
+    "default-1"
+   ],
+   "createdAt": "2026-10-25T15:00:00.000Z",
+   "viewCount": 1,
+   "lastViewedAt": "2026-11-02T15:00:00.000Z"
+  },
+  {
+   "id": "q30",
+   "bookId": "b4",
+   "page": 30,
+   "text": "좋은 문장은 두 번 읽을 때 비로소 내 것이 된다.",
+   "categoryIds": [
+    "default-3"
+   ],
+   "createdAt": "2026-11-11T15:00:00.000Z",
+   "viewCount": 3,
+   "lastViewedAt": "2026-10-17T15:00:00.000Z"
+  },
+  {
+   "id": "q31",
+   "bookId": "b4",
+   "page": 31,
+   "text": "느리게 읽은 문장은 오래 남는다.",
+   "categoryIds": [
+    "default-3",
+    "default-4"
+   ],
+   "createdAt": "2026-11-12T15:00:00.000Z",
+   "viewCount": 2,
+   "lastViewedAt": "2026-12-09T15:00:00.000Z"
+  },
+  {
+   "id": "q32",
+   "bookId": "b4",
+   "page": 32,
+   "text": "비 오는 날에는 창가에 앉아 필사를 한다.",
+   "categoryIds": [
+    "default-2"
+   ],
+   "createdAt": "2026-11-13T15:00:00.000Z",
+   "viewCount": 1,
+   "lastViewedAt": "2026-11-17T15:00:00.000Z"
+  },
+  {
+   "id": "q33",
+   "bookId": "b4",
+   "page": 33,
+   "text": "오늘의 목표는 어제의 나보다 한 쪽 더 읽기.",
+   "categoryIds": [
+    "default-2"
+   ],
+   "createdAt": "2026-11-14T15:00:00.000Z",
+   "viewCount": 1,
+   "lastViewedAt": "2026-11-12T15:00:00.000Z"
+  },
+  {
+   "id": "q34",
+   "bookId": "b2",
+   "page": 26,
+   "text": "사뿐히 즈려밟고 가시옵소서",
+   "categoryIds": [
+    "default-4"
+   ],
+   "createdAt": "2026-08-10T15:00:00.000Z",
+   "viewCount": 0
+  },
+  {
+   "id": "q35",
+   "bookId": "b6",
+   "page": 20,
+   "text": "오늘의 기분은 흐림 후 맑음.",
+   "categoryIds": [
+    "default-4",
+    "default-1"
+   ],
+   "createdAt": "2026-11-26T15:00:00.000Z",
+   "viewCount": 2,
+   "lastViewedAt": "2026-12-06T15:00:00.000Z"
+  },
+  {
+   "id": "q36",
+   "bookId": "b6",
+   "page": 21,
+   "text": "고양이처럼 느긋하게, 그러나 필요할 때는 재빠르게.",
+   "categoryIds": [
+    "default-4"
+   ],
+   "createdAt": "2026-11-28T15:00:00.000Z",
+   "viewCount": 1,
+   "lastViewedAt": "2026-10-25T15:00:00.000Z"
+  },
+  {
+   "id": "q37",
+   "bookId": "b6",
+   "page": 22,
+   "text": "웃음은 가장 짧은 휴식이다.",
+   "categoryIds": [
+    "default-4",
+    "default-1"
+   ],
+   "createdAt": "2026-11-30T15:00:00.000Z",
+   "viewCount": 3,
+   "lastViewedAt": "2026-12-15T15:00:00.000Z"
+  },
+  {
+   "id": "q38",
+   "bookId": "b6",
+   "page": 25,
+   "text": "저녁에 십 분 조용히 앉아 있기.",
+   "categoryIds": [
+    "default-2"
+   ],
+   "createdAt": "2026-12-01T15:00:00.000Z",
+   "viewCount": 0
+  },
+  {
+   "id": "q39",
+   "bookId": "b6",
+   "page": 26,
+   "text": "자기 전에 내일 할 일 하나만 적어 둔다.",
+   "categoryIds": [
+    "default-2"
+   ],
+   "createdAt": "2026-12-02T15:00:00.000Z",
+   "viewCount": 1,
+   "lastViewedAt": "2026-12-02T15:00:00.000Z"
+  },
+  {
+   "id": "q40",
+   "bookId": "b6",
+   "page": 27,
+   "text": "하루에 한 줄 일기 쓰기.",
+   "categoryIds": [
+    "default-2"
+   ],
+   "createdAt": "2026-12-03T15:00:00.000Z",
+   "viewCount": 1,
+   "lastViewedAt": "2026-12-03T15:00:00.000Z",
+   "practicedAt": "2026-12-13T15:00:00.000Z"
+  },
+  {
+   "id": "q41",
+   "bookId": "b6",
+   "page": 28,
+   "text": "메시지를 보내기 전에 한 번 더 읽는다.",
+   "categoryIds": [
+    "default-2"
+   ],
+   "createdAt": "2026-12-04T15:00:00.000Z",
+   "viewCount": 1,
+   "lastViewedAt": "2026-11-06T15:00:00.000Z"
+  }
+ ]
+}

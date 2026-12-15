@@ -1,0 +1,12 @@
+[
+  { "id": "C1", "question": "요즘 혼자 있는 시간이 많아서 외로워", "expectExternal": false, "topic": "외로움" },
+  { "id": "C2", "question": "사람들과의 관계가 너무 피곤해서 지쳤어", "expectExternal": false, "topic": "인간관계" },
+  { "id": "C3", "question": "자꾸 일을 미루게 돼. 시작이 너무 어려워", "expectExternal": false, "topic": "미루기" },
+  { "id": "C4", "question": "헤어진 사람이 자꾸 생각나서 마음이 아파", "expectExternal": false, "topic": "이별과 그리움" },
+  { "id": "C5", "question": "걱정이 많아서 밤에 잠이 안 와", "expectExternal": false, "topic": "불안" },
+  { "id": "C6", "question": "화성 탐사 로켓 공학이 궁금해", "expectExternal": true, "topic": "우주 공학" },
+  { "id": "C7", "question": "주식 투자를 처음 시작하려는데 뭘 공부해야 할까", "expectExternal": true, "topic": "투자" },
+  { "id": "C8", "question": "파이썬 프로그래밍을 처음 배우고 싶어", "expectExternal": true, "topic": "프로그래밍" },
+  { "id": "C9", "question": "김치찌개 맛있게 끓이는 법을 알고 싶어", "expectExternal": true, "topic": "요리" },
+  { "id": "C10", "question": "마라톤 풀코스 완주 훈련 계획이 필요해", "expectExternal": true, "topic": "운동" }
+]
