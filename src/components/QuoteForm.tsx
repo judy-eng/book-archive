@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { booksToShow } from "@/lib/books";
 import { addBook, addCategory, addQuote, updateQuote, useArchive } from "@/lib/store";
 import type { Quote } from "@/lib/types";
 import PhotoToText from "./PhotoToText";
@@ -34,11 +35,15 @@ export default function QuoteForm({
   const [selected, setSelected] = useState<string[]>(editing?.categoryIds ?? []);
   const [newCategory, setNewCategory] = useState("");
   const [error, setError] = useState("");
+  const [showAllBooks, setShowAllBooks] = useState(false);
 
   if (!archive) return <p className="opacity-60">불러오는 중…</p>;
 
   // 책이 하나도 없으면 바로 새 책 등록 칸을 보여준다
   const choice = archive.books.length === 0 ? NEW_BOOK : bookChoice;
+
+  const shownBooks = booksToShow(archive.books, choice, showAllBooks);
+  const hiddenBooks = archive.books.length - shownBooks.length;
 
   function chooseBook(value: string) {
     setBookChoice(value);
@@ -100,7 +105,7 @@ export default function QuoteForm({
             onChange={(e) => chooseBook(e.target.value)}
           >
             <option value="">책을 선택하세요</option>
-            {archive.books.map((b) => (
+            {shownBooks.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.title}
                 {b.author ? ` — ${b.author}` : ""}
@@ -108,6 +113,15 @@ export default function QuoteForm({
             ))}
             <option value={NEW_BOOK}>+ 새 책 등록</option>
           </select>
+        )}
+        {hiddenBooks > 0 && (
+          <button
+            type="button"
+            onClick={() => setShowAllBooks(true)}
+            className="self-start text-sm underline underline-offset-4 opacity-70"
+          >
+            이전 책 {hiddenBooks}권 더 보기
+          </button>
         )}
         {choice === NEW_BOOK && (
           <div className="flex flex-col gap-2">
