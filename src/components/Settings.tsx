@@ -53,7 +53,7 @@ export default function Settings() {
     a.download = `pilsa-archive-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    setMessage("내보내기 파일을 만들었어요.");
+    setMessage("백업 파일을 저장했어요.");
   }
 
   async function handleImport(e: React.ChangeEvent<HTMLInputElement>) {
@@ -64,13 +64,13 @@ export default function Settings() {
     try {
       parsed = JSON.parse(await file.text());
     } catch {
-      return setMessage("JSON 파일을 읽을 수 없어요.");
+      return setMessage("백업 파일을 읽을 수 없어요.");
     }
     const data = validateArchive(parsed);
-    if (!data) return setMessage("이 앱에서 내보낸 파일이 아니에요. 가져오지 않았어요.");
+    if (!data) return setMessage("이 앱의 백업 파일이 아니에요. 불러오지 않았어요.");
     if (hasData && !window.confirm("현재 데이터가 파일의 내용으로 바뀝니다. 계속할까요?")) return;
     replaceArchive(data);
-    setMessage(`가져왔어요. 문장 ${data.quotes.length}개.`);
+    setMessage(`불러왔어요. 문장 ${data.quotes.length}개.`);
   }
 
   function handleSample() {
@@ -151,15 +151,15 @@ export default function Settings() {
       <section className="flex flex-col gap-3">
         <h2 className="font-medium">데이터 관리</h2>
         <p className="text-sm opacity-70">
-          데이터는 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니, 가끔 내보내기로
-          백업해두세요.
+          데이터는 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니, 가끔 백업 파일을
+          저장해두세요.
         </p>
         <div className="flex flex-wrap gap-2">
           <button className={btn} onClick={handleExport}>
-            JSON 내보내기
+            백업 파일 저장
           </button>
           <label className={`${btn} cursor-pointer`}>
-            JSON 가져오기
+            백업 파일 불러오기
             <input type="file" accept="application/json,.json" className="sr-only" onChange={handleImport} />
           </label>
           <button className={btn} onClick={handleSample}>
