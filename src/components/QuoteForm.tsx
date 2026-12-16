@@ -40,6 +40,19 @@ export default function QuoteForm({
   // 책이 하나도 없으면 바로 새 책 등록 칸을 보여준다
   const choice = archive.books.length === 0 ? NEW_BOOK : bookChoice;
 
+  function chooseBook(value: string) {
+    setBookChoice(value);
+    // 새 기록에서 "새 책 등록"을 고르면 이전에 쓰던 내용을 비운다 (기록 수정 중에는 그대로 둔다)
+    if (value === NEW_BOOK && !editing) {
+      setNewTitle("");
+      setNewAuthor("");
+      setPage("");
+      setText("");
+      setMemo("");
+      setError("");
+    }
+  }
+
   function toggle(id: string) {
     setSelected((cur) => (cur.includes(id) ? cur.filter((c) => c !== id) : [...cur, id]));
   }
@@ -84,7 +97,7 @@ export default function QuoteForm({
             id="book"
             className={input}
             value={choice}
-            onChange={(e) => setBookChoice(e.target.value)}
+            onChange={(e) => chooseBook(e.target.value)}
           >
             <option value="">책을 선택하세요</option>
             {archive.books.map((b) => (
