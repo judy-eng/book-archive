@@ -2,13 +2,19 @@ import { runWithTools } from "@/lib/ai";
 import { makeSearchBooks, makeSearchYoutube } from "@/lib/agent/external";
 import { runAgent } from "@/lib/agent/run";
 import { fail, failFromError } from "@/lib/http";
+import { createRateLimiter, limitResponse } from "@/lib/rateLimit";
 import { validateArchive } from "@/lib/validate";
 
 const MAX_MESSAGE_LENGTH = 500;
 const MAX_QUOTES = 500;
 const MAX_BODY_BYTES = 1_500_000;
 
+const checkLimit = createRateLimiter();
+
 export async function POST(req: Request) {
+  const limited = limitResponse(checkLimit, req);
+  if (limited) return limited;
+
   const raw = await req.text();
   if (raw.length > MAX_BODY_BYTES) return fail("보낸 데이터가 너무 커요.", 413);
 

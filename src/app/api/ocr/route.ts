@@ -1,14 +1,21 @@
 import { readTextFromImage } from "@/lib/ai";
 import { fail, failFromError } from "@/lib/http";
+import { createRateLimiter, limitResponse } from "@/lib/rateLimit";
 
-const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // 디코드한 사진 크기
-const MAX_BODY_CHARS = 6 * 1024 * 1024; // base64는 약 4/3배
+// Vercel Functions의 요청 한도가 4.5MB라서, base64(약 4/3배)로 보내도 넘지 않게 3MB로 둔다
+const MAX_IMAGE_BYTES = 3 * 1024 * 1024; // 디코드한 사진 크기
+const MAX_BODY_CHARS = 4.5 * 1024 * 1024; // base64는 약 4/3배
 const MAX_TEXT_CHARS = 5000;
 const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp"]);
 
+const checkLimit = createRateLimiter();
+
 export async function POST(req: Request) {
+  const limited = limitResponse(checkLimit, req);
+  if (limited) return limited;
+
   const raw = await req.text();
-  if (raw.length > MAX_BODY_CHARS) return fail("사진이 너무 커요. 4MB 이하로 올려주세요.", 413);
+  if (raw.length > MAX_BODY_CHARS) return fail("사진이 너무 커요. 3MB 이하로 올려주세요.", 413);
 
   let body: { mimeType?: unknown; data?: unknown };
   try {
@@ -25,7 +32,7 @@ export async function POST(req: Request) {
     return fail("사진 데이터가 올바르지 않아요.", 400);
   }
   if (Math.floor((data.length * 3) / 4) > MAX_IMAGE_BYTES) {
-    return fail("사진이 너무 커요. 4MB 이하로 올려주세요.", 413);
+    return fail("사진이 너무 커요. 3MB 이하로 올려주세요.", 413);
   }
 
   try {
