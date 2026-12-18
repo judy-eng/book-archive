@@ -33,7 +33,9 @@ function client(): GoogleGenAI {
 }
 
 function modelName(): string {
-  return process.env.GEMINI_MODEL || DEFAULT_MODEL;
+  // 환경변수에 값이 여러 번 붙여넣어지거나 공백이 섞여도 첫 줄의 이름만 쓴다
+  const first = (process.env.GEMINI_MODEL ?? "").split(/\s+/).find(Boolean);
+  return first || DEFAULT_MODEL;
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
