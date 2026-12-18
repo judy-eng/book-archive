@@ -1,16 +1,25 @@
+import Folders from "@/components/Folders";
 import GeulbutAsk from "@/components/GeulbutAsk";
-import TodayQuote from "@/components/TodayQuote";
+import HomeWindow from "@/components/HomeWindow";
+import PhraseHero from "@/components/PhraseHero";
 import RecentQuotes from "@/components/RecentQuotes";
+import TodayQuote from "@/components/TodayQuote";
 
 export default function Home() {
   return (
-    <>
-      <h1 className="mb-1 text-2xl font-semibold">필사 아카이브</h1>
-      <p className="mb-6 opacity-70">필사한 문장을 모으고, 필요한 순간에 다시 만나요.</p>
+    <HomeWindow>
+      <div>
+        <p className="text-lg opacity-50">필사 아카이브</p>
+        <h1 className="text-3xl font-bold">오늘</h1>
+      </div>
+      <PhraseHero />
       <TodayQuote />
       <GeulbutAsk />
-      <h2 className="mb-3 font-medium">최근 문장</h2>
-      <RecentQuotes />
-    </>
+      <Folders />
+      <section>
+        <h2 className="mb-3 font-medium">최근 문장</h2>
+        <RecentQuotes />
+      </section>
+    </HomeWindow>
   );
 }

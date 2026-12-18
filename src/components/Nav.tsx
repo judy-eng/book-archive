@@ -37,7 +37,7 @@ export function NavView({ pathname }: { pathname: string | null }) {
 
   return (
     <header className="border-b border-black/10 dark:border-white/15">
-      <nav className="mx-auto flex max-w-2xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3">
+      <nav className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3">
         <Link href="/" className="mr-auto font-semibold">
           필사 아카이브
         </Link>

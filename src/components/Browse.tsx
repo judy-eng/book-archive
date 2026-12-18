@@ -8,11 +8,11 @@ import QuoteCard from "./QuoteCard";
 
 type Tab = "category" | "book";
 
-export default function Browse() {
+export default function Browse({ initialCategory, initialBook }: { initialCategory?: string; initialBook?: string }) {
   const archive = useArchive();
-  const [tab, setTab] = useState<Tab>("category");
-  const [categoryId, setCategoryId] = useState<string | null>(null);
-  const [bookId, setBookId] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>(initialBook ? "book" : "category");
+  const [categoryId, setCategoryId] = useState<string | null>(initialCategory ?? null);
+  const [bookId, setBookId] = useState<string | null>(initialBook ?? null);
 
   if (!archive) return <p className="opacity-60">불러오는 중…</p>;
 

@@ -2,7 +2,7 @@
 
 // 오늘의 한 문장 기록을 localStorage에 둔다 (보관함과 별도 키).
 import { useSyncExternalStore } from "react";
-import { emptyTodayState, type TodayState } from "./today";
+import { emptyTodayState, kstDate, type TodayState } from "./today";
 
 export const TODAY_KEY = "pilsa-today-v1";
 
@@ -39,6 +39,15 @@ function subscribe(l: () => void) {
 
 export function useTodayState(): TodayState | null {
   return useSyncExternalStore(subscribe, read, () => null);
+}
+
+/** 오늘의 한국 날짜. 서버에서는 null (브라우저에서 날짜가 정해진 뒤에 그린다) */
+export function useKstToday(): string | null {
+  return useSyncExternalStore(
+    () => () => {},
+    () => kstDate(Date.now()),
+    () => null,
+  );
 }
 
 export function writeTodayState(next: TodayState) {
