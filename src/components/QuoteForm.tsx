@@ -13,7 +13,7 @@ export const NEW_BOOK = "__new__";
 /** 기록 화면을 미리 채우는 값 (예: 오늘의 새 문장에서 "필사하기") */
 export type Prefill = { text: string; bookId: string; newTitle: string; newAuthor: string; memo: string };
 const input =
-  "w-full rounded-lg border border-black/20 bg-transparent px-3 py-2 dark:border-white/25";
+  "w-full border border-black/20 bg-transparent px-3 py-2 dark:border-white/25";
 
 export default function QuoteForm({
   editing,
@@ -206,7 +206,7 @@ export default function QuoteForm({
           {archive.categories.map((c) => (
             <label
               key={c.id}
-              className={`cursor-pointer rounded-full border px-3 py-1 text-sm ${
+              className={`cursor-pointer border px-3 py-1 text-sm ${
                 selected.includes(c.id)
                   ? "border-foreground bg-foreground text-background"
                   : "border-black/20 dark:border-white/25"
@@ -239,7 +239,7 @@ export default function QuoteForm({
           <button
             type="button"
             onClick={handleAddCategory}
-            className="shrink-0 rounded-lg border border-black/20 px-3 dark:border-white/25"
+            className="shrink-0 border border-black/20 px-3 dark:border-white/25"
           >
             추가
           </button>
@@ -252,7 +252,7 @@ export default function QuoteForm({
         </p>
       )}
 
-      <button type="submit" className="rounded-lg bg-foreground py-3 text-background">
+      <button type="submit" className=" bg-foreground py-3 text-background">
         저장
       </button>
     </form>

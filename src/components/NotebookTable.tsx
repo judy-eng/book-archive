@@ -65,7 +65,7 @@ export default function NotebookTable() {
                       <td className={`${cell} sm:border-l`}>
                         <span className="flex flex-wrap gap-1">
                           {r.categories.map((c) => (
-                            <span key={c.id} className="max-w-full truncate rounded px-1.5 text-[#32302c]" style={{ background: tagColor(c.id) }}>{c.name}</span>
+                            <span key={c.id} className="max-w-full truncate px-1.5 text-[#32302c]" style={{ background: tagColor(c.id) }}>{c.name}</span>
                           ))}
                         </span>
                       </td>

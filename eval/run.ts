@@ -77,7 +77,10 @@ const traceCount = (r: AgentResult, needle: string) => r.trace.filter((t) => t.s
 // ---- AC2~AC4: 질문 10개 ----
 async function runAsk() {
   const rows = [];
-  for (const c of cases) {
+  const only = arg("only")?.split(",");
+  const selected = cases.filter((x) => !only || only.includes(x.id));
+  // 질문을 3개씩 동시에 돌려 시간을 줄인다 (결과 순서는 질문 순서 그대로)
+  const one = async (c: Case) => {
     const rec = recordingTools();
     const cnt = countingAi();
     const started = Date.now();
@@ -116,9 +119,12 @@ async function runAsk() {
       Object.assign(row, { error: e instanceof Error ? e.message : String(e), ac2Pass: false, fabricatedLinksShown: 0, unknownQuoteIdsShown: 0 });
     }
     row.ms = Date.now() - started;
-    rows.push(row);
     const nb = (row.shownBooks as unknown[] | undefined)?.length ?? 0;
     console.log(`  ${c.id} ${row.ac2Pass ? "✓" : "✗"} 바깥검색 기대=${c.expectExternal} 실제=${row.usedExternal ?? "오류"} 책 ${nb}권 ${c.question}`);
+    return row;
+  };
+  for (let i = 0; i < selected.length; i += 3) {
+    rows.push(...(await Promise.all(selected.slice(i, i + 3).map(one))));
     await sleep(delayMs);
   }
   return rows;
@@ -185,6 +191,7 @@ async function main() {
 
   const date = started.toISOString().slice(0, 10);
   const name = `${date}.json`;
+  if (arg("only")) return console.log("\n일부만 실행해서 결과 파일은 저장하지 않았어요.");
   fs.mkdirSync(path.join(ROOT, "eval/results"), { recursive: true });
   fs.writeFileSync(path.join(ROOT, "eval/results", name), JSON.stringify(result, null, 2) + "\n");
   console.log(`\n저장: eval/results/${name}`);

@@ -4,9 +4,9 @@ import { useState } from "react";
 import { logout, syncNow, useAccount } from "@/lib/account";
 import { loginEnabled, supabase } from "@/lib/supabase";
 
-const field = "rounded-lg border border-black/20 bg-transparent px-3 py-2 dark:border-white/25";
-const primary = "rounded-lg bg-foreground px-4 py-2 text-background disabled:opacity-50";
-const secondary = "rounded-lg border border-black/20 px-4 py-2 text-sm dark:border-white/25";
+const field = " border border-black/20 bg-transparent px-3 py-2 dark:border-white/25";
+const primary = " bg-foreground px-4 py-2 text-background disabled:opacity-50";
+const secondary = " border border-black/20 px-4 py-2 text-sm dark:border-white/25";
 const SYNC_TEXT = { idle: "저장 대기 중", syncing: "저장하는 중…", saved: "계정에 저장됐어요.", error: "계정에 저장하지 못했어요. 인터넷 연결을 확인해주세요." };
 
 function explain(code: string | undefined): string {

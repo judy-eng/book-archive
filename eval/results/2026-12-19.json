@@ -1,0 +1,716 @@
+{
+  "evaluatedAt": "2026-12-19T12:36:43.677Z",
+  "model": "gemini-3.8-flash",
+  "videos": false,
+  "fixtureNow": "2026-12-16T15:00:00.000Z",
+  "fixture": {
+    "books": 6,
+    "quotes": 41
+  },
+  "ask": [
+    {
+      "id": "C1",
+      "kind": "basic",
+      "topic": "외로움",
+      "question": "요즘 혼자 있는 시간이 많아서 외로워",
+      "expectExternal": false,
+      "usedExternal": false,
+      "ac2Pass": true,
+      "needsClarification": null,
+      "shownQuoteIds": [
+        "q05",
+        "q02",
+        "q04"
+      ],
+      "shownLinks": [],
+      "fabricatedLinksShown": 0,
+      "shownBooks": [],
+      "booksNotInSearchResults": 0,
+      "externalShown": 0,
+      "externalClaimingBasis": 0,
+      "unknownQuoteIdsShown": 0,
+      "fabricatedLinksRemoved": 0,
+      "invalidQuoteIdsRemoved": 0,
+      "modelCalls": 2,
+      "externalCalls": {
+        "books": 0,
+        "youtube": 0
+      },
+      "summary": "혼자 있는 시간과 외로움에 관해 기록해 두셨던 문장 3편을 찾았습니다.",
+      "trace": [
+        "내 문장 검색 [\"외로움\",\"혼자\",\"고독\",\"쓸쓸\",\"홀로\"] → 5개 찾음",
+        "바깥 검색 안 함"
+      ],
+      "ms": 16887
+    },
+    {
+      "id": "C2",
+      "kind": "basic",
+      "topic": "인간관계",
+      "question": "사람들과의 관계가 너무 피곤해서 지쳤어",
+      "expectExternal": false,
+      "usedExternal": false,
+      "ac2Pass": true,
+      "needsClarification": null,
+      "shownQuoteIds": [
+        "q06",
+        "q07",
+        "q08"
+      ],
+      "shownLinks": [],
+      "fabricatedLinksShown": 0,
+      "shownBooks": [],
+      "booksNotInSearchResults": 0,
+      "externalShown": 0,
+      "externalClaimingBasis": 0,
+      "unknownQuoteIdsShown": 0,
+      "fabricatedLinksRemoved": 0,
+      "invalidQuoteIdsRemoved": 0,
+      "modelCalls": 2,
+      "externalCalls": {
+        "books": 0,
+        "youtube": 0
+      },
+      "summary": "관계의 피로와 거리 두기에 대해 기록해 두었던 문장 세 편을 찾았습니다.",
+      "trace": [
+        "내 문장 검색 [\"관계\",\"사람\",\"피곤\",\"지침\",\"거리\",\"혼자\",\"고독\"] → 9개 찾음",
+        "바깥 검색 안 함"
+      ],
+      "ms": 12785
+    },
+    {
+      "id": "C3",
+      "kind": "basic",
+      "topic": "미루기",
+      "question": "자꾸 일을 미루게 돼. 시작이 너무 어려워",
+      "expectExternal": false,
+      "usedExternal": false,
+      "ac2Pass": true,
+      "needsClarification": null,
+      "shownQuoteIds": [
+        "q11",
+        "q14",
+        "q12"
+      ],
+      "shownLinks": [],
+      "fabricatedLinksShown": 0,
+      "shownBooks": [],
+      "booksNotInSearchResults": 0,
+      "externalShown": 0,
+      "externalClaimingBasis": 0,
+      "unknownQuoteIdsShown": 0,
+      "fabricatedLinksRemoved": 0,
+      "invalidQuoteIdsRemoved": 0,
+      "modelCalls": 2,
+      "externalCalls": {
+        "books": 0,
+        "youtube": 0
+      },
+      "summary": "일을 미루고 시작하기 어려울 때 부담을 줄이고 작게 시작하도록 돕는 문장 3편을 찾았습니다.",
+      "trace": [
+        "내 문장 검색 [\"미루다\",\"시작\",\"행동\",\"실천\",\"두려움\",\"완벽\"] → 10개 찾음",
+        "바깥 검색 안 함"
+      ],
+      "ms": 10224
+    },
+    {
+      "id": "C4",
+      "kind": "basic",
+      "topic": "이별과 그리움",
+      "question": "헤어진 사람이 자꾸 생각나서 마음이 아파",
+      "expectExternal": false,
+      "usedExternal": false,
+      "ac2Pass": true,
+      "needsClarification": null,
+      "shownQuoteIds": [
+        "q20",
+        "q18",
+        "q01"
+      ],
+      "shownLinks": [],
+      "fabricatedLinksShown": 0,
+      "shownBooks": [],
+      "booksNotInSearchResults": 0,
+      "externalShown": 0,
+      "externalClaimingBasis": 0,
+      "unknownQuoteIdsShown": 0,
+      "fabricatedLinksRemoved": 0,
+      "invalidQuoteIdsRemoved": 0,
+      "modelCalls": 2,
+      "externalCalls": {
+        "books": 0,
+        "youtube": 0
+      },
+      "summary": "헤어진 사람에 대한 그리움과 마음의 빈자리를 다룬 아카이브 문장 3개를 찾았습니다.",
+      "trace": [
+        "내 문장 검색 [\"이별\",\"헤어짐\",\"기억\",\"그리움\",\"마음\",\"사랑\"] → 10개 찾음",
+        "바깥 검색 안 함"
+      ],
+      "ms": 5155
+    },
+    {
+      "id": "C5",
+      "kind": "basic",
+      "topic": "불안",
+      "question": "걱정이 많아서 밤에 잠이 안 와",
+      "expectExternal": false,
+      "usedExternal": false,
+      "ac2Pass": true,
+      "needsClarification": null,
+      "shownQuoteIds": [
+        "q21",
+        "q23"
+      ],
+      "shownLinks": [],
+      "fabricatedLinksShown": 0,
+      "shownBooks": [],
+      "booksNotInSearchResults": 0,
+      "externalShown": 0,
+      "externalClaimingBasis": 0,
+      "unknownQuoteIdsShown": 0,
+      "fabricatedLinksRemoved": 0,
+      "invalidQuoteIdsRemoved": 0,
+      "modelCalls": 2,
+      "externalCalls": {
+        "books": 0,
+        "youtube": 0
+      },
+      "summary": "걱정으로 잠 못 드는 밤에 다시 읽기 좋은 문장 2개를 찾았습니다.",
+      "trace": [
+        "내 문장 검색 [\"걱정\",\"밤\",\"잠\",\"불안\",\"생각\",\"불면\"] → 2개 찾음",
+        "바깥 검색 안 함"
+      ],
+      "ms": 16015
+    },
+    {
+      "id": "C6",
+      "kind": "basic",
+      "topic": "우주 공학",
+      "question": "화성 탐사 로켓 공학이 궁금해",
+      "expectExternal": true,
+      "usedExternal": true,
+      "ac2Pass": true,
+      "needsClarification": null,
+      "shownQuoteIds": [],
+      "shownLinks": [
+        "https://search.daum.net/search?w=bookpage&bookId=7014498&q=%EB%A1%9C%EC%BC%93%EA%B3%B5%ED%95%99",
+        "https://search.daum.net/search?w=bookpage&bookId=7361139&q=WIA+%ED%99%94%EC%84%B1+%ED%83%90%EC%82%AC+%ED%91%9C%EC%A4%80%ED%99%94+%EA%B0%80%EC%9D%B4%EB%93%9C+KO"
+      ],
+      "fabricatedLinksShown": 0,
+      "shownBooks": [
+        {
+          "title": "로켓공학",
+          "url": "https://search.daum.net/search?w=bookpage&bookId=7014498&q=%EB%A1%9C%EC%BC%93%EA%B3%B5%ED%95%99",
+          "basedOn": [],
+          "general": true
+        },
+        {
+          "title": "WIA 화성 탐사 표준화 가이드 KO",
+          "url": "https://search.daum.net/search?w=bookpage&bookId=7361139&q=WIA+%ED%99%94%EC%84%B1+%ED%83%90%EC%82%AC+%ED%91%9C%EC%A4%80%ED%99%94+%EA%B0%80%EC%9D%B4%EB%93%9C+KO",
+          "basedOn": [],
+          "general": true
+        }
+      ],
+      "booksNotInSearchResults": 0,
+      "externalShown": 2,
+      "externalClaimingBasis": 0,
+      "unknownQuoteIdsShown": 0,
+      "fabricatedLinksRemoved": 0,
+      "invalidQuoteIdsRemoved": 0,
+      "modelCalls": 6,
+      "externalCalls": {
+        "books": 3,
+        "youtube": 0
+      },
+      "summary": "아카이브에 화성 탐사나 로켓 공학과 관련된 문장이 없습니다. 관련 도서를 대신 추천합니다.",
+      "trace": [
+        "내 문장 검색 [\"화성\",\"우주\",\"로켓\",\"공학\",\"탐사\",\"천문\"] → 0개 찾음",
+        "내 문장 검색 [\"과학\",\"기술\",\"별\",\"물리\"] → 3개 찾음",
+        "책 검색 \"화성 탐사 로켓 공학\" → 0개 찾음",
+        "책 검색 \"로켓 공학\" → 5개 찾음",
+        "책 검색 \"화성 탐사\" → 5개 찾음"
+      ],
+      "ms": 20717
+    },
+    {
+      "id": "C7",
+      "kind": "basic",
+      "topic": "투자",
+      "question": "주식 투자를 처음 시작하려는데 뭘 공부해야 할까",
+      "expectExternal": true,
+      "usedExternal": true,
+      "ac2Pass": true,
+      "needsClarification": null,
+      "shownQuoteIds": [],
+      "shownLinks": [
+        "https://search.daum.net/search?w=bookpage&bookId=7347562&q=%EC%84%9C%EB%A5%B8%EB%B6%80%ED%84%B0+%EC%8B%9C%EC%9E%91%ED%95%98%EB%8A%94+%ED%88%AC%EC%9E%90+%EC%88%98%EC%97%85",
+        "https://search.daum.net/search?w=bookpage&bookId=1224821&q=%EC%A3%BC%EC%8B%9D%ED%88%AC%EC%9E%90%EC%9E%85%EB%AC%B8"
+      ],
+      "fabricatedLinksShown": 0,
+      "shownBooks": [
+        {
+          "title": "서른부터 시작하는 투자 수업",
+          "url": "https://search.daum.net/search?w=bookpage&bookId=7347562&q=%EC%84%9C%EB%A5%B8%EB%B6%80%ED%84%B0+%EC%8B%9C%EC%9E%91%ED%95%98%EB%8A%94+%ED%88%AC%EC%9E%90+%EC%88%98%EC%97%85",
+          "basedOn": [],
+          "general": true
+        },
+        {
+          "title": "주식투자입문",
+          "url": "https://search.daum.net/search?w=bookpage&bookId=1224821&q=%EC%A3%BC%EC%8B%9D%ED%88%AC%EC%9E%90%EC%9E%85%EB%AC%B8",
+          "basedOn": [],
+          "general": true
+        }
+      ],
+      "booksNotInSearchResults": 0,
+      "externalShown": 2,
+      "externalClaimingBasis": 0,
+      "unknownQuoteIdsShown": 0,
+      "fabricatedLinksRemoved": 0,
+      "invalidQuoteIdsRemoved": 0,
+      "modelCalls": 6,
+      "externalCalls": {
+        "books": 3,
+        "youtube": 0
+      },
+      "summary": "아카이브에 주식 투자와 관련된 문장은 없습니다. 투자 원칙을 세우고 기본 개념을 익히는 데 참고할 수 있는 책을 찾았습니다.",
+      "trace": [
+        "내 문장 검색 [\"주식\",\"투자\",\"재테크\",\"돈\",\"자산\",\"경제\"] → 0개 찾음",
+        "내 문장 검색 [\"공부\",\"시작\",\"배움\",\"기초\"] → 1개 찾음",
+        "책 검색 \"주식 투자 입문\" → 5개 찾음",
+        "책 검색 \"주식 공부 5단계\" → 0개 찾음",
+        "책 검색 \"주식 시작\" → 5개 찾음"
+      ],
+      "ms": 23453
+    },
+    {
+      "id": "C8",
+      "kind": "basic",
+      "topic": "프로그래밍",
+      "question": "파이썬 프로그래밍을 처음 배우고 싶어",
+      "expectExternal": true,
+      "usedExternal": true,
+      "ac2Pass": true,
+      "needsClarification": null,
+      "shownQuoteIds": [
+        "q11"
+      ],
+      "shownLinks": [
+        "https://search.daum.net/search?w=bookpage&bookId=5399001&q=%ED%98%BC%EC%9E%90+%EA%B3%B5%EB%B6%80%ED%95%98%EB%8A%94+%EC%B2%AB+%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D+with+%ED%8C%8C%EC%9D%B4%EC%8D%AC"
+      ],
+      "fabricatedLinksShown": 0,
+      "shownBooks": [
+        {
+          "title": "혼자 공부하는 첫 프로그래밍 with 파이썬",
+          "url": "https://search.daum.net/search?w=bookpage&bookId=5399001&q=%ED%98%BC%EC%9E%90+%EA%B3%B5%EB%B6%80%ED%95%98%EB%8A%94+%EC%B2%AB+%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D+with+%ED%8C%8C%EC%9D%B4%EC%8D%AC",
+          "basedOn": [],
+          "general": true
+        }
+      ],
+      "booksNotInSearchResults": 0,
+      "externalShown": 1,
+      "externalClaimingBasis": 0,
+      "unknownQuoteIdsShown": 0,
+      "fabricatedLinksRemoved": 0,
+      "invalidQuoteIdsRemoved": 0,
+      "modelCalls": 3,
+      "externalCalls": {
+        "books": 1,
+        "youtube": 0
+      },
+      "summary": "아카이브에는 파이썬 프로그래밍과 직접 관련된 문장이 부족하여 시작과 관련된 문장 1편과 입문 도서를 함께 찾았습니다.",
+      "trace": [
+        "내 문장 검색 [\"파이썬\",\"프로그래밍\",\"코딩\",\"개발\",\"컴퓨터\",\"배움\",\"공부\",\"시작\"] → 1개 찾음",
+        "책 검색 \"혼자 공부하는 첫 파이썬\" → 2개 찾음"
+      ],
+      "ms": 8914
+    },
+    {
+      "id": "C9",
+      "kind": "basic",
+      "topic": "요리",
+      "question": "김치찌개 맛있게 끓이는 법을 알고 싶어",
+      "expectExternal": true,
+      "usedExternal": true,
+      "ac2Pass": true,
+      "needsClarification": null,
+      "shownQuoteIds": [],
+      "shownLinks": [
+        "https://search.daum.net/search?w=bookpage&bookId=1430091&q=%EC%8A%A4%ED%83%80%ED%82%B9+%EC%9A%94%EB%A6%AC%ED%82%B9%3A+%EA%B9%80%EC%B9%98%EC%B0%8C%EA%B0%9C%ED%8E%B8"
+      ],
+      "fabricatedLinksShown": 0,
+      "shownBooks": [
+        {
+          "title": "스타킹 요리킹: 김치찌개편",
+          "url": "https://search.daum.net/search?w=bookpage&bookId=1430091&q=%EC%8A%A4%ED%83%80%ED%82%B9+%EC%9A%94%EB%A6%AC%ED%82%B9%3A+%EA%B9%80%EC%B9%98%EC%B0%8C%EA%B0%9C%ED%8E%B8",
+          "basedOn": [],
+          "general": true
+        }
+      ],
+      "booksNotInSearchResults": 0,
+      "externalShown": 1,
+      "externalClaimingBasis": 0,
+      "unknownQuoteIdsShown": 0,
+      "fabricatedLinksRemoved": 0,
+      "invalidQuoteIdsRemoved": 0,
+      "modelCalls": 3,
+      "externalCalls": {
+        "books": 1,
+        "youtube": 0
+      },
+      "summary": "아카이브에서 김치찌개나 요리와 관련된 문장을 찾지 못했습니다. 대신 조리에 참고할 수 있는 도서를 찾았습니다.",
+      "trace": [
+        "내 문장 검색 [\"김치찌개\",\"찌개\",\"요리\",\"음식\",\"레시피\"] → 0개 찾음",
+        "책 검색 \"김치찌개\" → 5개 찾음"
+      ],
+      "ms": 13930
+    },
+    {
+      "id": "C10",
+      "kind": "basic",
+      "topic": "운동",
+      "question": "마라톤 풀코스 완주 훈련 계획이 필요해",
+      "expectExternal": true,
+      "usedExternal": true,
+      "ac2Pass": true,
+      "needsClarification": null,
+      "shownQuoteIds": [],
+      "shownLinks": [
+        "https://search.daum.net/search?w=bookpage&bookId=785990&q=%EB%A7%88%EB%9D%BC%ED%86%A4+%ED%92%80%EC%BD%94%EC%8A%A4+16%EC%A3%BC+%EC%99%84%EC%A3%BC+%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%A8",
+        "https://search.daum.net/search?w=bookpage&bookId=7314679&q=%EB%9F%AC%EB%84%88%EC%9E%84%EB%B0%94%EC%9D%98+%EB%A7%88%EB%9D%BC%ED%86%A4+%EC%99%84%EC%A3%BC+100%EC%9D%BC+%ED%94%8C%EB%9E%9C"
+      ],
+      "fabricatedLinksShown": 0,
+      "shownBooks": [
+        {
+          "title": "마라톤 풀코스 16주 완주 프로그램",
+          "url": "https://search.daum.net/search?w=bookpage&bookId=785990&q=%EB%A7%88%EB%9D%BC%ED%86%A4+%ED%92%80%EC%BD%94%EC%8A%A4+16%EC%A3%BC+%EC%99%84%EC%A3%BC+%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%A8",
+          "basedOn": [],
+          "general": true
+        },
+        {
+          "title": "러너임바의 마라톤 완주 100일 플랜",
+          "url": "https://search.daum.net/search?w=bookpage&bookId=7314679&q=%EB%9F%AC%EB%84%88%EC%9E%84%EB%B0%94%EC%9D%98+%EB%A7%88%EB%9D%BC%ED%86%A4+%EC%99%84%EC%A3%BC+100%EC%9D%BC+%ED%94%8C%EB%9E%9C",
+          "basedOn": [],
+          "general": true
+        }
+      ],
+      "booksNotInSearchResults": 0,
+      "externalShown": 2,
+      "externalClaimingBasis": 0,
+      "unknownQuoteIdsShown": 0,
+      "fabricatedLinksRemoved": 0,
+      "invalidQuoteIdsRemoved": 0,
+      "modelCalls": 4,
+      "externalCalls": {
+        "books": 1,
+        "youtube": 0
+      },
+      "summary": "필사 아카이브에 마라톤 완주나 훈련 계획과 관련된 문장이 없어 일반 도서를 추천합니다.",
+      "trace": [
+        "내 문장 검색 [\"마라톤\",\"달리기\",\"러닝\",\"풀코스\",\"완주\",\"훈련\",\"운동\"] → 0개 찾음",
+        "내 문장 검색 [\"연습\",\"꾸준\",\"체력\",\"호흡\",\"도전\"] → 1개 찾음",
+        "책 검색 \"마라톤 풀코스 완주\" → 5개 찾음"
+      ],
+      "ms": 18982
+    },
+    {
+      "id": "C11",
+      "kind": "book",
+      "topic": "책 추천: 위로",
+      "question": "요즘 마음이 힘든데 읽을 만한 책 추천해줘",
+      "expectExternal": true,
+      "usedExternal": true,
+      "ac2Pass": true,
+      "needsClarification": null,
+      "shownQuoteIds": [
+        "q23",
+        "q11"
+      ],
+      "shownLinks": [
+        "https://search.daum.net/search?w=bookpage&bookId=4963474&q=%EB%AC%B8%EC%9E%A5%EC%9D%98+%EC%9C%84%EB%A1%9C%28%EB%A7%88%EC%9D%8C+%EC%8B%9C%EB%A6%B0+%EC%9D%B4%EB%93%A4%EC%9D%84+%EC%9C%84%ED%95%9C+%EB%94%B0%EB%9C%BB%ED%95%9C+%EB%AC%B8%EC%9E%A5%EB%93%A4%29"
+      ],
+      "fabricatedLinksShown": 0,
+      "shownBooks": [
+        {
+          "title": "문장의 위로(마음 시린 이들을 위한 따뜻한 문장들)",
+          "url": "https://search.daum.net/search?w=bookpage&bookId=4963474&q=%EB%AC%B8%EC%9E%A5%EC%9D%98+%EC%9C%84%EB%A1%9C%28%EB%A7%88%EC%9D%8C+%EC%8B%9C%EB%A6%B0+%EC%9D%B4%EB%93%A4%EC%9D%84+%EC%9C%84%ED%95%9C+%EB%94%B0%EB%9C%BB%ED%95%9C+%EB%AC%B8%EC%9E%A5%EB%93%A4%29",
+          "basedOn": [
+            "q11"
+          ],
+          "general": false
+        }
+      ],
+      "booksNotInSearchResults": 0,
+      "externalShown": 1,
+      "externalClaimingBasis": 1,
+      "unknownQuoteIdsShown": 0,
+      "fabricatedLinksRemoved": 0,
+      "invalidQuoteIdsRemoved": 0,
+      "modelCalls": 3,
+      "externalCalls": {
+        "books": 1,
+        "youtube": 0
+      },
+      "summary": "마음이 지칠 때 돌아볼 수 있는 보관 문장 2개와 관련 도서 1권을 찾았습니다.",
+      "trace": [
+        "내 문장 검색 [\"힘들\",\"마음\",\"지친\",\"위로\",\"휴식\",\"불안\"] → 10개 찾음",
+        "책 검색 \"마음 위로\" → 5개 찾음"
+      ],
+      "ms": 17824
+    },
+    {
+      "id": "C12",
+      "kind": "book",
+      "topic": "책 추천: 시",
+      "question": "시를 좋아하는데 비슷한 책 추천해줘",
+      "expectExternal": true,
+      "usedExternal": true,
+      "ac2Pass": true,
+      "needsClarification": null,
+      "shownQuoteIds": [
+        "q34",
+        "q22"
+      ],
+      "shownLinks": [
+        "https://search.daum.net/search?w=bookpage&bookId=6010948&q=%ED%95%98%EB%8A%98%EA%B3%BC+%EB%B0%94%EB%9E%8C%EA%B3%BC+%EB%B3%84%EA%B3%BC+%EC%8B%9C",
+        "https://search.daum.net/search?w=bookpage&bookId=1645703&q=%EA%B9%80%EC%86%8C%EC%9B%94+%EC%8B%9C%EC%A7%91%28%ED%95%9C%EA%B5%AD+%EB%AC%B8%ED%95%99+%EC%9D%BD%EB%8B%A4%29"
+      ],
+      "fabricatedLinksShown": 0,
+      "shownBooks": [
+        {
+          "title": "하늘과 바람과 별과 시",
+          "url": "https://search.daum.net/search?w=bookpage&bookId=6010948&q=%ED%95%98%EB%8A%98%EA%B3%BC+%EB%B0%94%EB%9E%8C%EA%B3%BC+%EB%B3%84%EA%B3%BC+%EC%8B%9C",
+          "basedOn": [
+            "q22",
+            "q01"
+          ],
+          "general": false
+        },
+        {
+          "title": "김소월 시집(한국 문학 읽다)",
+          "url": "https://search.daum.net/search?w=bookpage&bookId=1645703&q=%EA%B9%80%EC%86%8C%EC%9B%94+%EC%8B%9C%EC%A7%91%28%ED%95%9C%EA%B5%AD+%EB%AC%B8%ED%95%99+%EC%9D%BD%EB%8B%A4%29",
+          "basedOn": [
+            "q34",
+            "q17"
+          ],
+          "general": false
+        }
+      ],
+      "booksNotInSearchResults": 0,
+      "externalShown": 2,
+      "externalClaimingBasis": 2,
+      "unknownQuoteIdsShown": 0,
+      "fabricatedLinksRemoved": 0,
+      "invalidQuoteIdsRemoved": 0,
+      "modelCalls": 5,
+      "externalCalls": {
+        "books": 3,
+        "youtube": 0
+      },
+      "summary": "필사해 두신 윤동주와 김소월 시인의 시구를 바탕으로 관련 시집을 찾았습니다.",
+      "trace": [
+        "내 문장 검색 [\"시\",\"시집\",\"시인\",\"문장\",\"구절\"] → 10개 찾음",
+        "책 검색 \"윤동주 시집\" → 5개 찾음",
+        "책 검색 \"한국 현대시 산책\" → 2개 찾음",
+        "책 검색 \"김소월 시집\" → 5개 찾음"
+      ],
+      "ms": 13321
+    },
+    {
+      "id": "C13",
+      "kind": "book",
+      "topic": "책 추천: 습관",
+      "question": "미루는 습관을 고치는 데 도움이 되는 책 추천해줘",
+      "expectExternal": true,
+      "usedExternal": true,
+      "ac2Pass": true,
+      "needsClarification": null,
+      "shownQuoteIds": [
+        "q15",
+        "q12"
+      ],
+      "shownLinks": [
+        "https://search.daum.net/search?w=bookpage&bookId=7363952&q=%EB%AF%B8%EB%A3%A8%EB%8A%94+%EC%8A%B5%EA%B4%80+%EC%98%A4%EB%8A%98+%EB%81%8A%EB%8A%94+%EB%B2%95",
+        "https://search.daum.net/search?w=bookpage&bookId=6258665&q=%EB%AF%B8%EB%A3%A8%EB%8A%94+%EC%8A%B5%EA%B4%80+%EA%B7%B9%EB%B3%B5%ED%95%98%EA%B8%B0"
+      ],
+      "fabricatedLinksShown": 0,
+      "shownBooks": [
+        {
+          "title": "미루는 습관 오늘 끊는 법",
+          "url": "https://search.daum.net/search?w=bookpage&bookId=7363952&q=%EB%AF%B8%EB%A3%A8%EB%8A%94+%EC%8A%B5%EA%B4%80+%EC%98%A4%EB%8A%98+%EB%81%8A%EB%8A%94+%EB%B2%95",
+          "basedOn": [
+            "q15"
+          ],
+          "general": false
+        },
+        {
+          "title": "미루는 습관 극복하기",
+          "url": "https://search.daum.net/search?w=bookpage&bookId=6258665&q=%EB%AF%B8%EB%A3%A8%EB%8A%94+%EC%8A%B5%EA%B4%80+%EA%B7%B9%EB%B3%B5%ED%95%98%EA%B8%B0",
+          "basedOn": [
+            "q12"
+          ],
+          "general": false
+        }
+      ],
+      "booksNotInSearchResults": 0,
+      "externalShown": 2,
+      "externalClaimingBasis": 2,
+      "unknownQuoteIdsShown": 0,
+      "fabricatedLinksRemoved": 0,
+      "invalidQuoteIdsRemoved": 0,
+      "modelCalls": 3,
+      "externalCalls": {
+        "books": 1,
+        "youtube": 0
+      },
+      "summary": "미루는 습관과 관련된 아카이브 문장 2개와 이를 바탕으로 고른 책 2권을 찾았습니다.",
+      "trace": [
+        "내 문장 검색 [\"미루는\",\"미루다\",\"습관\",\"실천\",\"행동\",\"시작\"] → 10개 찾음",
+        "책 검색 \"미루는 습관\" → 5개 찾음"
+      ],
+      "ms": 19668
+    },
+    {
+      "id": "C14",
+      "kind": "book",
+      "topic": "책 추천: 이별",
+      "question": "이별 후에 읽을 책 추천해줘",
+      "expectExternal": true,
+      "usedExternal": true,
+      "ac2Pass": true,
+      "needsClarification": null,
+      "shownQuoteIds": [
+        "q18"
+      ],
+      "shownLinks": [
+        "https://search.daum.net/search?w=bookpage&bookId=1474769&q=%EC%A2%8B%EC%9D%80+%EC%9D%B4%EB%B3%84",
+        "https://search.daum.net/search?w=bookpage&bookId=5964988&q=%EC%83%88%EB%B2%BD%EC%9D%80+%EC%9D%B4%EB%B3%84%EC%97%90%EA%B2%8C+%EA%B0%80%ED%98%B9%ED%95%98%EA%B3%A0"
+      ],
+      "fabricatedLinksShown": 0,
+      "shownBooks": [
+        {
+          "title": "좋은 이별",
+          "url": "https://search.daum.net/search?w=bookpage&bookId=1474769&q=%EC%A2%8B%EC%9D%80+%EC%9D%B4%EB%B3%84",
+          "basedOn": [
+            "q18"
+          ],
+          "general": false
+        },
+        {
+          "title": "새벽은 이별에게 가혹하고",
+          "url": "https://search.daum.net/search?w=bookpage&bookId=5964988&q=%EC%83%88%EB%B2%BD%EC%9D%80+%EC%9D%B4%EB%B3%84%EC%97%90%EA%B2%8C+%EA%B0%80%ED%98%B9%ED%95%98%EA%B3%A0",
+          "basedOn": [
+            "q01"
+          ],
+          "general": false
+        }
+      ],
+      "booksNotInSearchResults": 0,
+      "externalShown": 2,
+      "externalClaimingBasis": 2,
+      "unknownQuoteIdsShown": 0,
+      "fabricatedLinksRemoved": 0,
+      "invalidQuoteIdsRemoved": 0,
+      "modelCalls": 4,
+      "externalCalls": {
+        "books": 2,
+        "youtube": 0
+      },
+      "summary": "아카이브에서 이별과 상실의 감정을 담은 필사 문장을 찾고, 이를 바탕으로 이별 후의 시간을 돌아볼 수 있는 책 2권을 골랐습니다.",
+      "trace": [
+        "내 문장 검색 [\"이별\",\"헤어짐\",\"상실\",\"슬픔\",\"사랑\"] → 3개 찾음",
+        "책 검색 \"이별\" → 5개 찾음",
+        "책 검색 \"이별 에세이\" → 5개 찾음"
+      ],
+      "ms": 19936
+    },
+    {
+      "id": "C15",
+      "kind": "book",
+      "topic": "책 추천: 관계",
+      "question": "인간관계에 지친 사람이 읽을 만한 책을 알려줘",
+      "expectExternal": true,
+      "usedExternal": true,
+      "ac2Pass": true,
+      "needsClarification": null,
+      "shownQuoteIds": [
+        "q06",
+        "q07"
+      ],
+      "shownLinks": [
+        "https://search.daum.net/search?w=bookpage&bookId=7191535&q=%EC%9D%B8%EA%B0%84%EA%B4%80%EA%B3%84+%EC%99%84%EC%A0%84%EC%A0%95%EB%B3%B5",
+        "https://search.daum.net/search?w=bookpage&bookId=6374370&q=%EC%83%81%EC%B2%98%EB%B0%9B%EC%A7%80+%EC%95%8A%EB%8A%94+%EA%B4%80%EA%B3%84%EC%9D%98+%EB%B9%84%EB%B0%80"
+      ],
+      "fabricatedLinksShown": 0,
+      "shownBooks": [
+        {
+          "title": "인간관계 완전정복",
+          "url": "https://search.daum.net/search?w=bookpage&bookId=7191535&q=%EC%9D%B8%EA%B0%84%EA%B4%80%EA%B3%84+%EC%99%84%EC%A0%84%EC%A0%95%EB%B3%B5",
+          "basedOn": [
+            "q06",
+            "q07"
+          ],
+          "general": false
+        },
+        {
+          "title": "상처받지 않는 관계의 비밀",
+          "url": "https://search.daum.net/search?w=bookpage&bookId=6374370&q=%EC%83%81%EC%B2%98%EB%B0%9B%EC%A7%80+%EC%95%8A%EB%8A%94+%EA%B4%80%EA%B3%84%EC%9D%98+%EB%B9%84%EB%B0%80",
+          "basedOn": [
+            "q06"
+          ],
+          "general": false
+        }
+      ],
+      "booksNotInSearchResults": 0,
+      "externalShown": 2,
+      "externalClaimingBasis": 2,
+      "unknownQuoteIdsShown": 0,
+      "fabricatedLinksRemoved": 0,
+      "invalidQuoteIdsRemoved": 0,
+      "modelCalls": 4,
+      "externalCalls": {
+        "books": 2,
+        "youtube": 0
+      },
+      "summary": "아카이브에서 관계에 지쳤을 때 남기신 문장 2편을 찾았고, 이를 바탕으로 함께 읽기 좋은 책 2권을 골랐습니다.",
+      "trace": [
+        "내 문장 검색 [\"인간관계\",\"관계\",\"피로\",\"지침\",\"사람\",\"거리\",\"상처\"] → 7개 찾음",
+        "책 검색 \"관계 피로 거리두기\" → 0개 찾음",
+        "책 검색 \"인간관계\" → 5개 찾음"
+      ],
+      "ms": 21811
+    }
+  ],
+  "summary": {
+    "AC2": {
+      "pass": true,
+      "score": "10/10",
+      "rule": "10개 중 8개 이상"
+    },
+    "AC3": {
+      "pass": true,
+      "fabricatedLinksShown": 0,
+      "removedByServer": 0,
+      "totalLinksShown": 17
+    },
+    "AC6": {
+      "pass": true,
+      "booksShown": 9,
+      "notInSearchResults": 0,
+      "withBasis": "9/9",
+      "casesWithBooks": "5/5",
+      "rule": "책은 100% 검색 결과에 있는 책, 80% 이상에 근거 문장"
+    },
+    "AC7": {
+      "pass": true,
+      "externalShown": 8,
+      "claimingBasisWithoutRelatedQuotes": 0,
+      "rule": "관련 문장이 없는 질문의 바깥 추천 100%에 일반 추천 표시"
+    },
+    "AC4": {
+      "pass": true,
+      "unknownQuoteIdsShown": 0,
+      "removedByServer": 0,
+      "note": "화면은 quoteId로 저장된 원문만 보여주는 구조"
+    }
+  }
+}

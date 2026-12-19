@@ -24,7 +24,7 @@ export default function Search() {
     <div className="flex flex-col gap-4">
       <input
         type="search"
-        className="w-full rounded-lg border border-black/20 bg-transparent px-3 py-2 dark:border-white/25"
+        className="w-full border border-black/20 bg-transparent px-3 py-2 dark:border-white/25"
         placeholder="문장, 메모, 책 제목에서 찾기"
         value={query}
         onChange={(e) => setQuery(e.target.value)}

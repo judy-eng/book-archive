@@ -56,7 +56,7 @@ export default function GeulbutAsk() {
   }
 
   const tab = (active: boolean) =>
-    `rounded-full border px-3 py-1 text-sm ${
+    ` border px-3 py-1 text-sm ${
       active
         ? "border-foreground bg-foreground text-background"
         : "border-black/20 dark:border-white/25"
@@ -67,7 +67,7 @@ export default function GeulbutAsk() {
       <h2 className="font-medium">글벗에게 묻기</h2>
       <form onSubmit={ask} className="flex gap-2">
         <input
-          className="min-w-0 flex-1 rounded-lg border border-black/20 bg-transparent px-3 py-2 dark:border-white/25"
+          className="min-w-0 flex-1 border border-black/20 bg-transparent px-3 py-2 dark:border-white/25"
           placeholder="예: 요즘 인간관계 때문에 지쳐 / 책 추천해줘"
           maxLength={500}
           value={message}
@@ -77,7 +77,7 @@ export default function GeulbutAsk() {
         <button
           type="submit"
           disabled={loading || !message.trim()}
-          className="shrink-0 rounded-lg bg-foreground px-4 text-background disabled:opacity-50"
+          className="shrink-0 bg-foreground px-4 text-background disabled:opacity-50"
         >
           {loading ? "찾는 중…" : "묻기"}
         </button>
@@ -92,7 +92,7 @@ export default function GeulbutAsk() {
           onClick={() => setIncludeVideos(false)}
           className={tab(!includeVideos)}
         >
-          📖 책만
+          책만
         </button>
         <button
           role="tab"
@@ -101,7 +101,7 @@ export default function GeulbutAsk() {
           onClick={() => setIncludeVideos(true)}
           className={tab(includeVideos)}
         >
-          📖 책 + ▶️ 영상 (선택)
+          책 + 영상 (선택)
         </button>
       </div>
 

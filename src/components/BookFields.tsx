@@ -5,7 +5,7 @@ import { GENRES } from "@/lib/books";
 import { fileToCoverDataUrl } from "@/lib/image";
 import BookCover from "./BookCover";
 
-const input = "w-full rounded-lg border border-black/20 bg-transparent px-3 py-2 dark:border-white/25";
+const input = "w-full border border-black/20 bg-transparent px-3 py-2 dark:border-white/25";
 type Candidate = { title: string; by: string; thumbnail: string };
 
 /** 책의 장르와 표지 이미지 입력. 표지는 책 제목으로 검색해서 불러오거나 사진을 올린다. */
@@ -62,7 +62,7 @@ export default function BookFields({
     }
   }
 
-  const btn = "rounded-lg border border-black/20 px-3 py-1.5 text-sm disabled:opacity-50 dark:border-white/25";
+  const btn = " border border-black/20 px-3 py-1.5 text-sm disabled:opacity-50 dark:border-white/25";
   return (
     <div className="flex flex-col gap-3">
       <label className="flex flex-col gap-1 text-sm">

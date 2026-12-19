@@ -8,7 +8,7 @@ import type { Category } from "@/lib/types";
 import FolderArt from "./FolderArt";
 
 const chip = (on: boolean) =>
-  `rounded-full border px-3 py-1 text-sm ${on ? "border-foreground bg-foreground text-background" : "border-black/20 dark:border-white/25"}`;
+  ` border px-3 py-1 text-sm ${on ? "border-foreground bg-foreground text-background" : "border-black/20 dark:border-white/25"}`;
 
 /** 폴더 꾸미기 패널. 고를 때마다 바로 저장한다. */
 export default function FolderEditor({ category, onClose }: { category: Category; onClose: () => void }) {
@@ -31,11 +31,11 @@ export default function FolderEditor({ category, onClose }: { category: Category
   }
 
   return (
-    <section aria-label={`${category.name} 폴더 꾸미기`} className="flex flex-col gap-3 rounded-xl border border-black/10 p-4 dark:border-white/15">
+    <section aria-label={`${category.name} 폴더 꾸미기`} className="flex flex-col gap-3 border-y border-black/15 py-6 dark:border-white/20">
       <div className="flex items-center gap-3">
         <FolderArt style={style} className="w-24" />
         <h2 className="flex-1 font-medium">{category.name} 폴더 꾸미기</h2>
-        <button type="button" onClick={onClose} className="rounded-lg bg-foreground px-4 py-1.5 text-sm text-background">완료</button>
+        <button type="button" onClick={onClose} className=" bg-foreground px-4 py-1.5 text-sm text-background">완료</button>
       </div>
 
       <div role="group" aria-label="사진" className="flex flex-wrap items-center gap-2">
@@ -88,7 +88,7 @@ export default function FolderEditor({ category, onClose }: { category: Category
       <label className="flex items-center gap-2 text-sm">
         <span className="w-12 shrink-0 whitespace-nowrap opacity-60">스티커</span>
         <input
-          className="w-24 rounded-lg border border-black/20 bg-transparent px-3 py-1.5 dark:border-white/25"
+          className="w-24 border border-black/20 bg-transparent px-3 py-1.5 dark:border-white/25"
           placeholder="✨"
           value={style.sticker}
           onChange={(e) => set({ sticker: trimSticker(e.target.value) })}

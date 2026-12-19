@@ -50,7 +50,7 @@ export function NavView({ pathname }: { pathname: string | null }) {
         <Link
           href="/"
           aria-current={homeActive ? "page" : undefined}
-          className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm transition-colors ${
+          className={`inline-flex items-center gap-1 px-3 py-1 text-sm transition-colors ${
             homeActive
               ? "bg-foreground font-medium text-background"
               : "hover:bg-black/5 dark:hover:bg-white/10"
@@ -65,7 +65,7 @@ export function NavView({ pathname }: { pathname: string | null }) {
               key={l.href}
               href={l.href}
               aria-current={active ? "page" : undefined}
-              className={`rounded-full px-3 py-1 text-sm transition-colors ${
+              className={` px-3 py-1 text-sm transition-colors ${
                 active
                   ? "bg-foreground font-medium text-background"
                   : "hover:bg-black/5 dark:hover:bg-white/10"
@@ -78,7 +78,7 @@ export function NavView({ pathname }: { pathname: string | null }) {
         <Link
           href="/shelf"
           aria-current={recordActive ? "page" : undefined}
-          className={`rounded-full border border-foreground px-4 py-1 text-sm transition-colors ${
+          className={` border border-foreground px-4 py-1 text-sm transition-colors ${
             recordActive
               ? "bg-foreground font-medium text-background"
               : "text-foreground hover:bg-black/5 dark:hover:bg-white/10"

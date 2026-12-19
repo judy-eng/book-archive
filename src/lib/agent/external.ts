@@ -1,7 +1,7 @@
 // 바깥 검색 도구: 카카오 책 검색, YouTube 검색. 서버에서만 쓴다 (키는 환경변수에서 읽는다).
 // 오류 메시지에 요청 주소나 키가 들어가지 않게 한다.
 
-export type ExternalItem = { title: string; by: string; url: string };
+export type ExternalItem = { title: string; by: string; url: string; description?: string };
 export type ExternalSearchResult = { count: number; items: ExternalItem[] };
 export type SearchFn = (query: string) => Promise<ExternalSearchResult>;
 type FetchFn = typeof fetch;
@@ -37,14 +37,15 @@ export function makeSearchBooks(apiKey: string, fetchFn: FetchFn = fetch): Searc
       size: String(MAX_ITEMS),
     })}`;
     const data = (await getJson(fetchFn, url, { Authorization: `KakaoAK ${apiKey}` })) as {
-      documents?: { title?: unknown; authors?: unknown; url?: unknown }[];
+      documents?: { title?: unknown; authors?: unknown; url?: unknown; contents?: unknown }[];
     };
     const items: ExternalItem[] = [];
     for (const d of data.documents ?? []) {
       const link = str(d.url);
       if (!link.startsWith("http")) continue;
       const authors = Array.isArray(d.authors) ? d.authors.filter((a) => typeof a === "string") : [];
-      items.push({ title: str(d.title), by: authors.join(", "), url: link });
+      const description = str(d.contents).trim().slice(0, 200); // 이유를 구체적으로 쓰게 책 소개를 함께 준다
+      items.push({ title: str(d.title), by: authors.join(", "), url: link, ...(description ? { description } : {}) });
     }
     const top = items.slice(0, MAX_ITEMS);
     return { count: top.length, items: top };

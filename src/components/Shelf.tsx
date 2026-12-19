@@ -19,10 +19,10 @@ export default function Shelf() {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-center gap-2">
-        <button onClick={() => setAdding((v) => !v)} className="rounded-lg bg-foreground px-4 py-2 text-sm text-background">
+        <button onClick={() => setAdding((v) => !v)} className=" bg-foreground px-4 py-2 text-sm text-background">
           {adding ? "닫기" : "+ 책 추가"}
         </button>
-        <Link href="/quotes/new" className="rounded-lg border border-black/20 px-4 py-2 text-sm dark:border-white/25">
+        <Link href="/quotes/new" className=" border border-black/20 px-4 py-2 text-sm dark:border-white/25">
           문장 기록하기
         </Link>
       </div>

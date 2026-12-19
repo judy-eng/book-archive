@@ -5,7 +5,7 @@ export default function BookCover({ title, coverUrl, className = "" }: { title: 
   if (coverUrl) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- 사용자가 고른 외부 주소 또는 올린 사진이라 최적화 대상이 아니다
-      <img src={coverUrl} alt={`${title} 표지`} referrerPolicy="no-referrer" loading="lazy" className={`aspect-[2/3] rounded-md object-cover shadow-sm ${className}`} />
+      <img src={coverUrl} alt={`${title} 표지`} referrerPolicy="no-referrer" loading="lazy" className={`aspect-[2/3] border border-black/10 object-cover ${className}`} />
     );
   }
   const color = COLORS[[...title].reduce((n, c) => n + c.charCodeAt(0), 0) % COLORS.length];
@@ -13,7 +13,7 @@ export default function BookCover({ title, coverUrl, className = "" }: { title: 
     <div
       role="img"
       aria-label={`${title} (표지 없음)`}
-      className={`flex aspect-[2/3] items-center justify-center rounded-md p-2 text-center text-xs font-bold leading-snug text-[#111] shadow-sm ${className}`}
+      className={`flex aspect-[2/3] items-center justify-center border border-black/10 p-2 text-center text-xs font-bold leading-snug text-[#111] ${className}`}
       style={{ background: color }}
     >
       <span className="line-clamp-4 break-keep">{title}</span>

@@ -48,7 +48,7 @@ export default function BookPage() {
                 key={s}
                 onClick={() => setBookStatus(book.id, s)}
                 aria-pressed={status === s}
-                className={`rounded-full border px-3 py-1 text-sm ${
+                className={` border px-3 py-1 text-sm ${
                   status === s ? "border-foreground bg-foreground text-background" : "border-black/20 dark:border-white/25"
                 }`}
               >
@@ -70,7 +70,7 @@ export default function BookPage() {
       {editing && <BookForm editing={book} onDone={() => setEditing(false)} />}
 
       <section className="flex flex-col gap-3">
-        <button onClick={() => setWriting((v) => !v)} className="self-start rounded-lg bg-foreground px-4 py-2 text-sm text-background">
+        <button onClick={() => setWriting((v) => !v)} className="self-start bg-foreground px-4 py-2 text-sm text-background">
           {writing ? "닫기" : "이 책에 문장 기록하기"}
         </button>
         {writing && <QuoteForm key={formKey} lockBookId={book.id} afterSave={() => { setFormKey((k) => k + 1); setWriting(false); }} />}

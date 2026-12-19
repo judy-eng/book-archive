@@ -58,7 +58,7 @@ export default function CalendarCard({
     <figure
       data-layout={layout}
       data-palette={style.palette.name}
-      className="font-[family-name:var(--font-noto)] shadow-[0_6px_18px_rgba(0,0,0,0.18)]"
+      className="font-serif border border-black/15"
       style={{ background: bg, color: INK }}
     >
       {layout === "ledger" && (

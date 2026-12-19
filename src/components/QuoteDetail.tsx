@@ -76,14 +76,14 @@ export default function QuoteDetail() {
         {quote.page ? ` · ${quote.page}쪽` : ""}
       </p>
       {quote.memo && (
-        <p className="whitespace-pre-wrap rounded-lg bg-black/5 p-3 dark:bg-white/10">
+        <p className="whitespace-pre-wrap bg-black/5 p-3 dark:bg-white/10">
           {quote.memo}
         </p>
       )}
       <p className="flex flex-wrap gap-1.5 text-sm">
         {names.length === 0 && <span className="opacity-50">분류 없음</span>}
         {names.map((n) => (
-          <span key={n} className="rounded-full bg-black/5 px-2.5 py-0.5 dark:bg-white/10">
+          <span key={n} className=" bg-black/5 px-2.5 py-0.5 dark:bg-white/10">
             {n}
           </span>
         ))}
@@ -98,27 +98,27 @@ export default function QuoteDetail() {
           (quote.practicedAt ? (
             <button
               onClick={() => setPracticed(quote.id, false)}
-              className="rounded-lg border border-black/20 px-4 py-2 dark:border-white/25"
+              className=" border border-black/20 px-4 py-2 dark:border-white/25"
             >
               실천 표시 취소
             </button>
           ) : (
             <button
               onClick={() => setPracticed(quote.id, true)}
-              className="rounded-lg bg-foreground px-4 py-2 text-background"
+              className=" bg-foreground px-4 py-2 text-background"
             >
               실천했어요
             </button>
           ))}
         <button
           onClick={() => setEditing(true)}
-          className="rounded-lg border border-black/20 px-4 py-2 dark:border-white/25"
+          className=" border border-black/20 px-4 py-2 dark:border-white/25"
         >
           수정
         </button>
         <button
           onClick={handleDelete}
-          className="rounded-lg border border-red-600/50 px-4 py-2 text-red-600"
+          className=" border border-red-600/50 px-4 py-2 text-red-600"
         >
           삭제
         </button>

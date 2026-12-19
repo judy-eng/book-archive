@@ -6,7 +6,7 @@ import { addBook, updateBook } from "@/lib/store";
 import type { Book, ReadingStatus } from "@/lib/types";
 import BookFields from "./BookFields";
 
-const input = "w-full rounded-lg border border-black/20 bg-transparent px-3 py-2 dark:border-white/25";
+const input = "w-full border border-black/20 bg-transparent px-3 py-2 dark:border-white/25";
 
 /** 책 하나를 추가하거나(editing 없음) 정보를 고친다(editing). 문장 없이 "읽기 전" 책을 미리 등록할 수 있다. */
 export default function BookForm({ editing, onDone }: { editing?: Book; onDone: (bookId?: string) => void }) {
@@ -30,7 +30,7 @@ export default function BookForm({ editing, onDone }: { editing?: Book; onDone: 
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3 rounded-xl border border-black/10 p-4 dark:border-white/15">
+    <form onSubmit={submit} className="flex flex-col gap-3 border-y border-black/15 py-6 dark:border-white/20">
       <input className={input} placeholder="책 제목 (필수)" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="책 제목" />
       <input className={input} placeholder="저자 (선택)" value={author} onChange={(e) => setAuthor(e.target.value)} aria-label="저자" />
       <BookFields title={title} genre={genre} onGenre={setGenre} coverUrl={coverUrl} onCover={setCoverUrl} totalPages={totalPages} onTotalPages={setTotalPages} />
@@ -46,8 +46,8 @@ export default function BookForm({ editing, onDone }: { editing?: Book; onDone: 
       )}
       {error && <p role="alert" className="text-red-600">{error}</p>}
       <div className="flex gap-2">
-        <button type="submit" className="rounded-lg bg-foreground px-4 py-2 text-background">{editing ? "저장" : "책 추가"}</button>
-        <button type="button" onClick={() => onDone()} className="rounded-lg border border-black/20 px-4 py-2 dark:border-white/25">취소</button>
+        <button type="submit" className=" bg-foreground px-4 py-2 text-background">{editing ? "저장" : "책 추가"}</button>
+        <button type="button" onClick={() => onDone()} className=" border border-black/20 px-4 py-2 dark:border-white/25">취소</button>
       </div>
     </form>
   );

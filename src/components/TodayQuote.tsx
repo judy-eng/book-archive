@@ -8,7 +8,7 @@ import { pickToday, resolveKey } from "@/lib/today";
 import { useTodayState, writeTodayState } from "@/lib/todayStore";
 import CalendarCard from "./CalendarCard";
 
-const badge = "inline-flex items-center gap-1.5 self-start rounded-full px-3 py-1 text-xs font-medium";
+const badge = "inline-flex items-center gap-1.5 self-start px-3 py-1 text-xs font-medium";
 
 export default function TodayQuote() {
   const archive = useArchive();
@@ -62,7 +62,7 @@ export default function TodayQuote() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href={`/quotes/new?default=${encodeURIComponent(picked.quote.id)}`}
-              className="rounded-lg bg-foreground px-4 py-2 text-sm text-background"
+              className=" bg-foreground px-4 py-2 text-sm text-background"
             >
               필사하기
             </Link>

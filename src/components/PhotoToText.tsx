@@ -80,7 +80,7 @@ export default function PhotoToText({ onText }: { onText: (text: string) => void
         type="button"
         onClick={() => input.current?.click()}
         disabled={loading}
-        className="self-start rounded-lg border border-black/20 px-3 py-2 text-sm disabled:opacity-50 dark:border-white/25"
+        className="self-start border border-black/20 px-3 py-2 text-sm disabled:opacity-50 dark:border-white/25"
       >
         {loading ? "글자 읽는 중…" : "📷 사진으로 입력"}
       </button>

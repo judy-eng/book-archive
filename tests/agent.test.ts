@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { makeSearchBooks, makeSearchYoutube, decodeHtml, type SearchFn } from "../src/lib/agent/external";
-import { MAX_TOOL_CALLS, runAgent } from "../src/lib/agent/run";
+import { isGrounded, MAX_TOOL_CALLS, runAgent } from "../src/lib/agent/run";
 import { listStaleQuotes, searchMyQuotes } from "../src/lib/agent/tools";
 import { buildSampleArchive } from "../src/lib/sample";
 
@@ -31,6 +31,8 @@ function fakeAi(script: ((turn: Turn) => Call[])[]) {
 }
 const search = (keywords: string[]): Call => ({ name: "search_my_quotes", args: { keywords } });
 const answer = (a: Record<string, unknown>): Call => ({ name: "give_answer", args: { summary: "s", myQuotes: [], externalItems: [], ...a } });
+const REASON = "말씀하신 상황과 이 구절이 이어져요";
+const textOf = (id: string) => archive.quotes.find((q) => q.id === id)!.text;
 
 const bookResult = {
   count: 2,
@@ -86,11 +88,11 @@ test("열리지 않은 도구를 억지로 불러도 실행되지 않는다", as
 // ---------- 실제 있는 책만 ----------
 test("책 제목과 저자는 검색 결과에서 채우고, 검색 결과에 없는 링크는 뺀다", async () => {
   const f = fakeAi([
-    () => [search(["시", "윤동주"])],
+    () => [search(["쓸쓸", "사랑", "감정"])],
     () => [{ name: "search_books", args: { query: "윤동주 시집" } }],
     () => [answer({
       externalItems: [
-        { url: bookResult.items[0].url, reason: "같은 시인", basedOnQuoteIds: ["s-q-3"], title: "모델이 지어낸 제목" },
+        { url: bookResult.items[0].url, reason: REASON, evidence: "별 헤는 밤", basedOnQuoteIds: ["s-q-3"], title: "모델이 지어낸 제목" },
         { url: "https://search.daum.net/search?w=bookpage&bookId=999", reason: "지어낸 책", basedOnQuoteIds: ["s-q-3"] },
       ],
     })],
@@ -107,7 +109,7 @@ test("영상 링크는 책으로 둔갑할 수 없다 (종류는 어느 검색 �
   const f = fakeAi([
     () => [search(["x"])],
     () => [{ name: "search_youtube", args: { query: "로켓" } }],
-    () => [answer({ externalItems: [{ type: "book", url: videoResult.items[0].url, reason: "r", basedOnQuoteIds: [] }] })],
+    () => [answer({ externalItems: [{ type: "book", url: videoResult.items[0].url, reason: REASON, evidence: "로켓 입문", basedOnQuoteIds: [] }] })],
   ]);
   const r = await runAgent({ message: "로켓", archive, ai: f.ai, external: { searchYoutube }, now });
   assert.equal(r.answer.externalItems[0].type, "video");
@@ -117,9 +119,9 @@ test("영상 링크는 책으로 둔갑할 수 없다 (종류는 어느 검색 �
 test("근거 문장이 없거나 존재하지 않는 id뿐이면 일반 추천, 근거가 있으면 일반 추천이 아니다", async () => {
   const mk = (basedOnQuoteIds: string[]) =>
     fakeAi([
-      () => [search(["x"])],
+      () => [search(["쓸쓸", "사랑", "감정"])],
       () => [{ name: "search_books", args: { query: "q" } }],
-      () => [answer({ externalItems: [{ url: bookResult.items[0].url, reason: "r", basedOnQuoteIds }] })],
+      () => [answer({ externalItems: [{ url: bookResult.items[0].url, reason: REASON, evidence: "윤동주", basedOnQuoteIds }] })],
     ]);
   const run = (ids: string[]) => runAgent({ message: "m", archive, ai: mk(ids).ai, external: { searchBooks }, now });
   assert.equal((await run([])).answer.externalItems[0].general, true);
@@ -145,7 +147,7 @@ test("영상 도구는 켠 경우에만 모델에게 보인다", async () => {
 
 // ---------- 그 밖의 루프 동작 ----------
 test("없는 문장 id는 화면에 나가지 않고 기록에 남는다", async () => {
-  const f = fakeAi([() => [search(["외로움"])], () => [answer({ myQuotes: [{ quoteId: "s-q-10", reason: "r" }, { quoteId: "없는-id", reason: "x" }, { quoteId: "s-q-10", reason: "중복" }] })]]);
+  const f = fakeAi([() => [search(["외로움"])], () => [answer({ myQuotes: [{ quoteId: "s-q-10", reason: REASON, evidence: textOf("s-q-10") }, { quoteId: "없는-id", reason: REASON, evidence: "x" }, { quoteId: "s-q-10", reason: REASON, evidence: textOf("s-q-10") }] })]]);
   const r = await runAgent({ message: "외로워", archive, ai: f.ai, now });
   assert.deepEqual(r.answer.myQuotes.map((m) => m.quoteId), ["s-q-10"]);
   assert.ok(r.trace.some((t) => t.summary.includes("invalid_quote_removed")));
@@ -154,7 +156,7 @@ test("없는 문장 id는 화면에 나가지 않고 기록에 남는다", async
 
 test("도구는 최대 6번만 실행되고, 그 뒤에는 give_answer만 열린다", async () => {
   const f = fakeAi([
-    (t) => (t.tools.length === 1 ? [answer({ summary: "있는 것으로 답해요" })] : ["a", "b", "c", "d"].map((k) => search([k]))),
+    (t) => (t.tools.length === 1 ? [answer({ summary: "있는 것으로 답해요", myQuotes: [{ quoteId: "s-q-10", reason: REASON, evidence: textOf("s-q-10") }] })] : ["외로움", "b", "c", "d"].map((k) => search([k]))),
   ]);
   const r = await runAgent({ message: "m", archive, ai: f.ai, now });
   assert.equal(r.trace.filter((t) => t.tool === "search_my_quotes" && !t.summary.includes("한도")).length, MAX_TOOL_CALLS);
@@ -171,7 +173,7 @@ test("모호한 질문은 ask_user로 되묻고 끝난다", async () => {
 
 test("외부 검색이 실패해도 계속 진행하고 기록에 남긴다", async () => {
   const boom: SearchFn = async () => { throw new Error("검색 서비스가 500 오류를 돌려줬어요."); };
-  const f = fakeAi([() => [search(["x"])], () => [{ name: "search_books", args: { query: "q" } }], () => [answer({ summary: "검색이 안 됐어요" })]]);
+  const f = fakeAi([() => [search(["외로움"])], () => [{ name: "search_books", args: { query: "q" } }], () => [answer({ summary: "검색이 안 됐어요", myQuotes: [{ quoteId: "s-q-10", reason: REASON, evidence: textOf("s-q-10") }] })]]);
   const r = await runAgent({ message: "책", archive, ai: f.ai, external: { searchBooks: boom }, now });
   assert.ok(r.trace.some((t) => /책 검색 "q" → 실패/.test(t.summary)));
   assert.equal(r.answer.summary, "검색이 안 됐어요");
@@ -203,4 +205,29 @@ test("YouTube 검색: 영상만 남기고, 제목의 HTML 코드를 풀고, 오�
   const failFetch = (async () => new Response("no", { status: 403 })) as never;
   await assert.rejects(makeSearchYoutube("SECRET-KEY", failFetch)("q"), (e: Error) => !e.message.includes("SECRET-KEY") && e.message.includes("403"));
   assert.equal(decodeHtml("&#x41; &unknown;"), "A &unknown;");
+});
+
+// ---------- 근거 없는 답 금지 ----------
+test("근거 구절은 원문에 실제로 있어야 한다", () => {
+  assert.ok(isGrounded("혼자 있는, 시간", ["나는 혼자 있는 시간이 좋다"]));
+  assert.ok(!isGrounded("혼자 걷는 시간", ["나는 혼자 있는 시간이 좋다"]));
+  assert.ok(!isGrounded("나", ["나는 혼자 있는 시간이 좋다"]), "너무 짧은 조각은 근거가 아니다");
+  assert.ok(isGrounded("시", ["시"]));
+  assert.ok(!isGrounded("", ["아무 글"]));
+});
+
+test("지어낸 근거나 빈 이유는 한 번 고치게 하고, 그래도 틀리면 버리고 솔직하게 말한다", async () => {
+  const bad = answer({ summary: "딱 맞는 문장이에요", myQuotes: [{ quoteId: "s-q-10", reason: "위로", evidence: "지어낸 구절입니다" }] });
+  const f = fakeAi([() => [search(["외로움"])], () => [bad]]);
+  const r = await runAgent({ message: "외로워", archive, ai: f.ai, now });
+  assert.equal(f.turns.length, 3, "다시 쓸 기회는 한 번");
+  assert.equal(r.answer.myQuotes.length, 0);
+  assert.doesNotMatch(r.answer.summary, /딱 맞는/);
+  assert.ok(r.trace.some((t) => t.summary.includes("ungrounded_removed")));
+});
+
+test("찾아보지 않은 문장은 추천할 수 없다", async () => {
+  const f = fakeAi([() => [search(["없는말"])], () => [answer({ myQuotes: [{ quoteId: "s-q-10", reason: REASON, evidence: textOf("s-q-10") }] })]]);
+  const r = await runAgent({ message: "m", archive, ai: f.ai, now });
+  assert.equal(r.answer.myQuotes.length, 0);
 });

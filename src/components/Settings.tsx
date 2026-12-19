@@ -12,9 +12,9 @@ import {
 } from "@/lib/store";
 import { buildSampleArchive } from "@/lib/sample";
 
-const btn = "rounded-lg border border-black/20 px-3 py-2 text-sm dark:border-white/25";
+const btn = " border border-black/20 px-3 py-2 text-sm dark:border-white/25";
 const field =
-  "min-w-0 flex-1 rounded-lg border border-black/20 bg-transparent px-3 py-2 dark:border-white/25";
+  "min-w-0 flex-1 border border-black/20 bg-transparent px-3 py-2 dark:border-white/25";
 
 export default function Settings() {
   const archive = useArchive();

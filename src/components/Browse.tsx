@@ -12,7 +12,7 @@ import QuoteCard from "./QuoteCard";
 export const UNCATEGORIZED = "none";
 
 const tabClass = (on: boolean) =>
-  `rounded-full border px-3 py-1 text-sm ${on ? "border-foreground bg-foreground text-background" : "border-black/20 dark:border-white/25"}`;
+  ` border px-3 py-1 text-sm ${on ? "border-foreground bg-foreground text-background" : "border-black/20 dark:border-white/25"}`;
 
 /** 모아보기: 카테고리별(폴더) / 책별(펼친 책). 폴더를 누르면 ?category=<id>로 들어간다. */
 export default function Browse({ tab, categoryId }: { tab: "category" | "book"; categoryId?: string }) {
@@ -52,7 +52,7 @@ function Folders({ archive }: { archive: ArchiveData }) {
     ...archive.categories.map((c) => ({ id: c.id, name: c.name, folder: c.folder as unknown })),
     ...(loose > 0 ? [{ id: UNCATEGORIZED, name: "분류 없음", folder: { color: "white" } as unknown }] : []),
   ];
-  const tile = "flex w-full flex-col items-center gap-1 rounded-xl p-2 text-center hover:bg-black/5 dark:hover:bg-white/10";
+  const tile = "flex w-full flex-col items-center gap-1 p-2 text-center hover:bg-black/5 dark:hover:bg-white/10";
 
   return (
     <div className="flex flex-col gap-4">
@@ -144,19 +144,19 @@ function Spread({ book, archive }: { book: Book; archive: ArchiveData }) {
   const quotes = archive.quotes.filter((q) => q.bookId === book.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return (
     <li>
-      <Link href={`/shelf/${book.id}`} aria-label={`${book.title}, 문장 ${quotes.length}개`} className="grid aspect-[4/3] grid-cols-2 overflow-hidden rounded-[3px] border border-black/10 bg-white text-[#1d1d1d] shadow-lg transition-transform hover:-translate-y-1">
+      <Link href={`/shelf/${book.id}`} aria-label={`${book.title}, 문장 ${quotes.length}개`} className="grid aspect-[4/3] grid-cols-2 overflow-hidden border border-black/10 bg-white text-[#1d1d1d] shadow-lg transition-transform hover:-translate-y-1">
         {book.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- 사용자가 고른 외부 주소 또는 올린 사진
           <img src={book.coverUrl} alt="" referrerPolicy="no-referrer" loading="lazy" className="h-full min-h-0 w-full object-cover" />
         ) : (
-          <span className="flex min-h-0 items-end bg-gradient-to-b from-[#4a4a4a] to-[#0d0d0d] p-3 font-[family-name:var(--font-noto)] text-lg font-black leading-tight text-white break-keep">
+          <span className="flex min-h-0 items-end bg-gradient-to-b from-[#4a4a4a] to-[#0d0d0d] p-3 font-serif text-lg font-black leading-tight text-white break-keep">
             <span className="line-clamp-5">{book.title}</span>
           </span>
         )}
-        <span className="flex min-h-0 flex-col gap-2 overflow-hidden p-3 shadow-[inset_10px_0_12px_-10px_rgba(0,0,0,0.35)] sm:p-4">
+        <span className="flex min-h-0 flex-col gap-2 overflow-hidden border-l border-black/15 p-3 sm:p-4">
           <span className="truncate text-[11px] font-bold text-[#111]/60">{book.title}</span>
           <span
-            className={`line-clamp-4 break-keep font-[family-name:var(--font-noto)] text-sm font-bold leading-relaxed text-[#111] ${
+            className={`line-clamp-4 break-keep font-serif text-sm font-bold leading-relaxed text-[#111] ${
               (quotes[0]?.text.length ?? 0) > 40 ? "[mask-image:linear-gradient(to_bottom,black_55%,transparent)]" : ""
             }`}
           >

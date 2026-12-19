@@ -53,9 +53,9 @@ function BookTile({ book, archive }: { book: Book; archive: ArchiveData }) {
   const progress = readingProgress(book, archive.quotes);
   return (
     <li>
-      <Link href={`/shelf/${book.id}`} className="flex h-full flex-col overflow-hidden rounded-lg border border-black/10 shadow-sm hover:bg-black/[0.03] dark:border-white/15 dark:hover:bg-white/5">
+      <Link href={`/shelf/${book.id}`} className="flex h-full flex-col hover:bg-black/[0.03] dark:hover:bg-white/5">
         <span className="flex justify-center border-b border-black/10 dark:border-white/15">
-          <BookCover title={book.title} coverUrl={book.coverUrl} className="w-20 !rounded-none" />
+          <BookCover title={book.title} coverUrl={book.coverUrl} className="w-20" />
         </span>
         <span className="flex flex-col gap-1.5 p-2.5">
           <span className="flex items-start gap-1.5 text-sm font-medium">
