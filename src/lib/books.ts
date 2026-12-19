@@ -1,4 +1,4 @@
-import type { Book, Quote, ReadingStatus } from "./types";
+import type { ArchiveData, Book, Quote, ReadingStatus } from "./types";
 
 export const VISIBLE_BOOKS = 10;
 
@@ -41,4 +41,31 @@ export function booksByRecentQuote(books: Book[], quotes: Quote[]): Book[] {
   for (const q of quotes) if ((last.get(q.bookId) ?? "") < q.createdAt) last.set(q.bookId, q.createdAt);
   const withQuotes = books.filter((b) => last.has(b.id)).sort((a, b) => last.get(b.id)!.localeCompare(last.get(a.id)!));
   return [...withQuotes, ...recentFirst(books.filter((b) => !last.has(b.id)))];
+}
+
+export type NotebookRow = { bookId: string; bookTitle: string; categories: string[]; page?: number; text: string; quoteId: string };
+
+/** 홈 "필사노트" 표: 최근 필사한 책 5권, 책마다 최근 문장 3개까지. 열: 책 제목, 문장 분류, 페이지, 문장 */
+export function notebookRows(archive: ArchiveData, bookLimit = 5, perBook = 3): NotebookRow[] {
+  const rows: NotebookRow[] = [];
+  const recent = booksByRecentQuote(archive.books, archive.quotes)
+    .filter((b) => archive.quotes.some((q) => q.bookId === b.id))
+    .slice(0, bookLimit);
+  for (const book of recent) {
+    const quotes = archive.quotes
+      .filter((q) => q.bookId === book.id)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .slice(0, perBook);
+    for (const q of quotes) {
+      rows.push({
+        bookId: book.id,
+        bookTitle: book.title,
+        categories: q.categoryIds.map((id) => archive.categories.find((c) => c.id === id)?.name).filter((n): n is string => Boolean(n)),
+        page: q.page,
+        text: q.text,
+        quoteId: q.id,
+      });
+    }
+  }
+  return rows;
 }
