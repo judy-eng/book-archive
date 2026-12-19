@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { FolderStyle } from "./folder";
 import type { ArchiveData, Book, Category, Quote, ReadingStatus } from "./types";
 export { validateArchive } from "./validate";
 
@@ -228,6 +229,11 @@ export function renameCategory(id: string, name: string): string | null {
     categories: d.categories.map((c) => (c.id === id ? { ...c, name: trimmed } : c)),
   }));
   return null;
+}
+
+/** 폴더 꾸미기 저장 */
+export function setFolderStyle(id: string, folder: FolderStyle) {
+  mutate((d) => ({ ...d, categories: d.categories.map((c) => (c.id === id ? { ...c, folder } : c)) }));
 }
 
 /** 문장이 달린 카테고리를 지우면 그 문장에서 해당 카테고리만 빠진다 */

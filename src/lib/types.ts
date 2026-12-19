@@ -1,3 +1,5 @@
+import type { FolderStyle } from "./folder";
+
 export type ReadingStatus = "before" | "reading" | "done"; // 읽기 전 / 읽는 중 / 완독
 
 export type Book = {
@@ -16,6 +18,7 @@ export type Category = {
   id: string;
   name: string; // 예: "감정", "실천", "다시 읽기", "재미있는 표현"
   isDefault: boolean;
+  folder?: FolderStyle; // 폴더 꾸미기 (없으면 기본 파란 폴더)
 };
 
 export type Quote = {
