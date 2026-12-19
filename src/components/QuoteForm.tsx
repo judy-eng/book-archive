@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { booksToShow, parsePages } from "@/lib/books";
+import { booksToShow, DUPLICATE_MESSAGE, findSameBook, parsePages } from "@/lib/books";
 import { addBook, addCategory, addQuote, updateQuote, useArchive } from "@/lib/store";
 import type { Quote } from "@/lib/types";
 import BookFields from "./BookFields";
@@ -89,6 +89,13 @@ export default function QuoteForm({
     const pageNumber = page.trim() === "" ? undefined : Number(page);
     if (pageNumber !== undefined && (!Number.isInteger(pageNumber) || pageNumber < 1)) {
       return setError("페이지는 1 이상의 숫자로 입력해주세요.");
+    }
+
+    const same = choice === NEW_BOOK ? findSameBook(archive!.books, newTitle, newAuthor) : undefined;
+    if (same && !window.confirm(DUPLICATE_MESSAGE)) {
+      // 재등록하지 않으면 있던 책을 골라 두고, 쓴 문장은 그대로 둔다
+      setBookChoice(same.id);
+      return setError("책장에 있던 책을 선택했어요. 저장을 한 번 더 눌러주세요.");
     }
 
     const bookId = choice === NEW_BOOK ? addBook(newTitle, newAuthor, { genre, coverUrl, totalPages: parsePages(totalPages) }).id : choice;

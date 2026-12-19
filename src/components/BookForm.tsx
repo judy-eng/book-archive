@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { parsePages, STATUS_LABEL, STATUS_ORDER } from "@/lib/books";
-import { addBook, updateBook } from "@/lib/store";
+import { DUPLICATE_MESSAGE, findSameBook, parsePages, STATUS_LABEL, STATUS_ORDER } from "@/lib/books";
+import { addBook, getArchive, updateBook } from "@/lib/store";
 import type { Book, ReadingStatus } from "@/lib/types";
 import BookFields from "./BookFields";
 
@@ -25,6 +25,7 @@ export default function BookForm({ editing, onDone }: { editing?: Book; onDone: 
       updateBook(editing.id, { title, author, genre, coverUrl, totalPages: parsePages(totalPages) });
       onDone(editing.id);
     } else {
+      if (findSameBook(getArchive().books, title, author) && !window.confirm(DUPLICATE_MESSAGE)) return;
       onDone(addBook(title, author, { genre, coverUrl, status, totalPages: parsePages(totalPages) }).id);
     }
   }

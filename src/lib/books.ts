@@ -8,6 +8,15 @@ export function parsePages(value: string): number | undefined {
   return value.trim() && Number.isInteger(n) && n > 0 ? n : undefined;
 }
 
+export const DUPLICATE_MESSAGE = "이미 책장에 있는 책입니다. 재등록 하시겠어요?";
+
+/** 같은 책 찾기: 띄어쓰기와 대소문자를 빼고 제목이 같고, 저자를 둘 다 적었다면 저자도 같아야 한다 */
+export function findSameBook(books: Book[], title: string, author?: string): Book | undefined {
+  const key = (v?: string) => (v ?? "").normalize("NFC").replace(/\s+/g, "").toLowerCase();
+  if (!key(title)) return undefined;
+  return books.find((b) => key(b.title) === key(title) && (!key(b.author) || !key(author) || key(b.author) === key(author)));
+}
+
 export const GENRES = ["소설", "시", "에세이", "인문", "자기계발", "과학", "역사", "경제·경영", "예술", "기타"] as const;
 
 export const STATUS_LABEL: Record<ReadingStatus, string> = {

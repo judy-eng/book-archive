@@ -163,6 +163,11 @@ export function updateBook(id: string, patch: { title?: string; author?: string;
   }));
 }
 
+/** 책을 지우면 그 책의 문장도 함께 지운다 */
+export function deleteBook(id: string) {
+  mutate((d) => ({ ...d, books: d.books.filter((b) => b.id !== id), quotes: d.quotes.filter((q) => q.bookId !== id) }));
+}
+
 /** 읽기 상태를 바꾼다. 완독으로 바꾸면 완독일이 자동으로 기록되고, 다른 상태로 되돌리면 지워진다. */
 export function setBookStatus(id: string, status: ReadingStatus) {
   const now = new Date().toISOString();

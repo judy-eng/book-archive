@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { bookDates, bookStatus, STATUS_LABEL, STATUS_ORDER } from "@/lib/books";
-import { setBookStatus, useArchive } from "@/lib/store";
+import { deleteBook, setBookStatus, useArchive } from "@/lib/store";
 import BookCover from "./BookCover";
 import BookForm from "./BookForm";
 import QuoteCard from "./QuoteCard";
@@ -16,6 +16,7 @@ const fmt = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("ko-KR") :
 export default function BookPage() {
   const { id } = useParams<{ id: string }>();
   const archive = useArchive();
+  const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [formKey, setFormKey] = useState(0); // 저장하면 입력칸을 비우려고 바꾼다
   const [writing, setWriting] = useState(false);
@@ -61,9 +62,22 @@ export default function BookPage() {
             <dt className="opacity-60">마지막 필사일</dt><dd>{fmt(dates.last)}</dd>
             <dt className="opacity-60">완독일</dt><dd>{fmt(dates.finished)}</dd>
           </dl>
-          <button onClick={() => setEditing((v) => !v)} className="self-start text-sm underline underline-offset-4 opacity-70">
-            {editing ? "정보 수정 닫기" : "책 정보 수정"}
-          </button>
+          <div className="flex gap-4 text-sm underline underline-offset-4">
+            <button onClick={() => setEditing((v) => !v)} className="opacity-70">
+              {editing ? "정보 수정 닫기" : "책 정보 수정"}
+            </button>
+            <button
+              className="text-red-600"
+              onClick={() => {
+                const note = quotes.length > 0 ? ` 이 책의 문장 ${quotes.length}개도 함께 삭제돼요.` : "";
+                if (!window.confirm(`"${book.title}" 책을 삭제할까요?${note} 되돌릴 수 없어요.`)) return;
+                router.replace("/shelf");
+                deleteBook(book.id);
+              }}
+            >
+              책 삭제
+            </button>
+          </div>
         </div>
       </div>
 
