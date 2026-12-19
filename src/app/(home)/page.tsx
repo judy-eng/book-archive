@@ -1,23 +1,19 @@
-import Folders from "@/components/Folders";
 import GeulbutAsk from "@/components/GeulbutAsk";
 import HomeShelf from "@/components/HomeShelf";
-import HomeWindow from "@/components/HomeWindow";
 import NotebookTable from "@/components/NotebookTable";
-import RecentQuotes from "@/components/RecentQuotes";
 import TodayQuote from "@/components/TodayQuote";
 
 export default function Home() {
   return (
-    <HomeWindow>
-      <TodayQuote />
-      <HomeShelf />
-      <NotebookTable />
-      <GeulbutAsk />
-      <Folders />
-      <section>
-        <h2 className="mb-3 font-medium">최근 문장</h2>
-        <RecentQuotes />
-      </section>
-    </HomeWindow>
+    <div className="flex w-full flex-col gap-10 px-4 py-6 sm:px-8">
+      <div className="grid items-start gap-8 lg:grid-cols-[24rem_1fr]">
+        <TodayQuote />
+        <GeulbutAsk />
+      </div>
+      <div className="grid items-start gap-10 lg:grid-cols-2">
+        <HomeShelf />
+        <NotebookTable />
+      </div>
+    </div>
   );
 }

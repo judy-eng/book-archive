@@ -15,12 +15,16 @@ export default function BookFields({
   onGenre,
   coverUrl,
   onCover,
+  totalPages,
+  onTotalPages,
 }: {
   title: string;
   genre: string;
   onGenre: (g: string) => void;
   coverUrl: string;
   onCover: (url: string) => void;
+  totalPages: string;
+  onTotalPages: (v: string) => void;
 }) {
   const file = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -69,6 +73,11 @@ export default function BookFields({
             <option key={g} value={g}>{g}</option>
           ))}
         </select>
+      </label>
+
+      <label className="flex flex-col gap-1 text-sm">
+        <span className="font-medium">전체 쪽수 <span className="opacity-60">(선택, 진행률 표시용)</span></span>
+        <input className={input} type="number" inputMode="numeric" min={1} value={totalPages} onChange={(e) => onTotalPages(e.target.value)} aria-label="전체 쪽수" />
       </label>
 
       <div className="flex flex-col gap-2">

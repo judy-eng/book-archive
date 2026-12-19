@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { STATUS_LABEL, STATUS_ORDER } from "@/lib/books";
+import { parsePages, STATUS_LABEL, STATUS_ORDER } from "@/lib/books";
 import { addBook, updateBook } from "@/lib/store";
 import type { Book, ReadingStatus } from "@/lib/types";
 import BookFields from "./BookFields";
@@ -14,6 +14,7 @@ export default function BookForm({ editing, onDone }: { editing?: Book; onDone: 
   const [author, setAuthor] = useState(editing?.author ?? "");
   const [genre, setGenre] = useState(editing?.genre ?? "");
   const [coverUrl, setCoverUrl] = useState(editing?.coverUrl ?? "");
+  const [totalPages, setTotalPages] = useState(editing?.totalPages ? String(editing.totalPages) : "");
   const [status, setStatus] = useState<ReadingStatus>("before");
   const [error, setError] = useState("");
 
@@ -21,10 +22,10 @@ export default function BookForm({ editing, onDone }: { editing?: Book; onDone: 
     e.preventDefault();
     if (!title.trim()) return setError("책 제목을 입력해주세요.");
     if (editing) {
-      updateBook(editing.id, { title, author, genre, coverUrl });
+      updateBook(editing.id, { title, author, genre, coverUrl, totalPages: parsePages(totalPages) });
       onDone(editing.id);
     } else {
-      onDone(addBook(title, author, { genre, coverUrl, status }).id);
+      onDone(addBook(title, author, { genre, coverUrl, status, totalPages: parsePages(totalPages) }).id);
     }
   }
 
@@ -32,7 +33,7 @@ export default function BookForm({ editing, onDone }: { editing?: Book; onDone: 
     <form onSubmit={submit} className="flex flex-col gap-3 rounded-xl border border-black/10 p-4 dark:border-white/15">
       <input className={input} placeholder="책 제목 (필수)" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="책 제목" />
       <input className={input} placeholder="저자 (선택)" value={author} onChange={(e) => setAuthor(e.target.value)} aria-label="저자" />
-      <BookFields title={title} genre={genre} onGenre={setGenre} coverUrl={coverUrl} onCover={setCoverUrl} />
+      <BookFields title={title} genre={genre} onGenre={setGenre} coverUrl={coverUrl} onCover={setCoverUrl} totalPages={totalPages} onTotalPages={setTotalPages} />
       {!editing && (
         <label className="flex flex-col gap-1 text-sm">
           <span className="font-medium">읽기 상태</span>

@@ -2,6 +2,12 @@ import type { ArchiveData, Book, Quote, ReadingStatus } from "./types";
 
 export const VISIBLE_BOOKS = 10;
 
+/** 입력칸의 글자를 쪽수로. 1 이상의 정수가 아니면 undefined */
+export function parsePages(value: string): number | undefined {
+  const n = Number(value);
+  return value.trim() && Number.isInteger(n) && n > 0 ? n : undefined;
+}
+
 export const GENRES = ["소설", "시", "에세이", "인문", "자기계발", "과학", "역사", "경제·경영", "예술", "기타"] as const;
 
 export const STATUS_LABEL: Record<ReadingStatus, string> = {
@@ -43,29 +49,38 @@ export function booksByRecentQuote(books: Book[], quotes: Quote[]): Book[] {
   return [...withQuotes, ...recentFirst(books.filter((b) => !last.has(b.id)))];
 }
 
-export type NotebookRow = { bookId: string; bookTitle: string; categories: string[]; page?: number; text: string; quoteId: string };
+/**
+ * 진행률(%). 완독은 100, 읽기 전은 0. 읽는 중이면 필사한 가장 뒤쪽 페이지 / 전체 쪽수.
+ * 전체 쪽수를 모르면 알 수 없어서 null. 완독 표시 전에는 99를 넘기지 않는다.
+ */
+export function readingProgress(book: Book, quotes: Quote[]): number | null {
+  const status = bookStatus(book, quotes);
+  if (status === "done") return 100;
+  if (status === "before") return 0;
+  if (!book.totalPages) return null;
+  const furthest = Math.max(0, ...quotes.filter((q) => q.bookId === book.id).map((q) => q.page ?? 0));
+  return Math.min(99, Math.round((furthest / book.totalPages) * 100));
+}
 
-/** 홈 "필사노트" 표: 최근 필사한 책 5권, 책마다 최근 문장 3개까지. 열: 책 제목, 문장 분류, 페이지, 문장 */
-export function notebookRows(archive: ArchiveData, bookLimit = 5, perBook = 3): NotebookRow[] {
-  const rows: NotebookRow[] = [];
-  const recent = booksByRecentQuote(archive.books, archive.quotes)
+export type NotebookRow = { quoteId: string; categories: { id: string; name: string }[]; page?: number; text: string };
+export type NotebookGroup = { bookId: string; bookTitle: string; rows: NotebookRow[] };
+
+/** 홈 "필사 노트": 최근 필사한 책 5권. 책 안에서는 페이지 순(페이지 없는 문장은 뒤에 기록한 순). */
+export function notebookGroups(archive: ArchiveData, bookLimit = 5): NotebookGroup[] {
+  return booksByRecentQuote(archive.books, archive.quotes)
     .filter((b) => archive.quotes.some((q) => q.bookId === b.id))
-    .slice(0, bookLimit);
-  for (const book of recent) {
-    const quotes = archive.quotes
-      .filter((q) => q.bookId === book.id)
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .slice(0, perBook);
-    for (const q of quotes) {
-      rows.push({
-        bookId: book.id,
-        bookTitle: book.title,
-        categories: q.categoryIds.map((id) => archive.categories.find((c) => c.id === id)?.name).filter((n): n is string => Boolean(n)),
-        page: q.page,
-        text: q.text,
-        quoteId: q.id,
-      });
-    }
-  }
-  return rows;
+    .slice(0, bookLimit)
+    .map((book) => ({
+      bookId: book.id,
+      bookTitle: book.title,
+      rows: archive.quotes
+        .filter((q) => q.bookId === book.id)
+        .sort((a, b) => (a.page ?? Infinity) - (b.page ?? Infinity) || a.createdAt.localeCompare(b.createdAt))
+        .map((q) => ({
+          quoteId: q.id,
+          categories: q.categoryIds.flatMap((id) => archive.categories.filter((c) => c.id === id).map((c) => ({ id: c.id, name: c.name }))),
+          page: q.page,
+          text: q.text,
+        })),
+    }));
 }

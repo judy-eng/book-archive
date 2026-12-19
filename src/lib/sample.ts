@@ -21,9 +21,9 @@ export function buildSampleArchive(): ArchiveData {
     categoriesVersion: 2,
     books: [
       { id: "s-book-1", title: "하늘과 바람과 별과 시", author: "윤동주", createdAt: ago(120), genre: "시", status: "done", finishedAt: ago(40) },
-      { id: "s-book-2", title: "진달래꽃", author: "김소월", createdAt: ago(100), genre: "시", status: "reading" },
-      { id: "s-book-3", title: "님의 침묵", author: "한용운", createdAt: ago(80), genre: "시", status: "reading" },
-      { id: "s-book-4", title: "나의 필사 노트 (샘플)", author: "직접 씀", createdAt: ago(60), genre: "에세이", status: "reading" },
+      { id: "s-book-2", totalPages: 180, title: "진달래꽃", author: "김소월", createdAt: ago(100), genre: "시", status: "reading" },
+      { id: "s-book-3", totalPages: 160, title: "님의 침묵", author: "한용운", createdAt: ago(80), genre: "시", status: "reading" },
+      { id: "s-book-4", totalPages: 40, title: "나의 필사 노트 (샘플)", author: "직접 씀", createdAt: ago(60), genre: "에세이", status: "reading" },
       { id: "s-book-5", title: "읽을 책 (샘플)", createdAt: ago(3), genre: "소설", status: "before" },
     ],
     quotes: [

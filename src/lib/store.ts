@@ -75,7 +75,7 @@ export function useArchive(): ArchiveData | null {
 }
 
 // ---- 변경 함수 ----
-export type BookExtras = { genre?: string; coverUrl?: string; status?: ReadingStatus };
+export type BookExtras = { genre?: string; coverUrl?: string; status?: ReadingStatus; totalPages?: number };
 
 export function addBook(title: string, author?: string, extras: BookExtras = {}): Book {
   const book: Book = {
@@ -86,6 +86,7 @@ export function addBook(title: string, author?: string, extras: BookExtras = {})
     genre: extras.genre || undefined,
     coverUrl: extras.coverUrl || undefined,
     status: extras.status,
+    totalPages: extras.totalPages,
     finishedAt: extras.status === "done" ? new Date().toISOString() : undefined,
   };
   const data = readSnapshot();
@@ -139,7 +140,7 @@ function mutate(fn: (data: ArchiveData) => ArchiveData) {
 }
 
 /** 책 정보(제목, 저자, 장르, 표지)를 고친다 */
-export function updateBook(id: string, patch: { title?: string; author?: string; genre?: string; coverUrl?: string }) {
+export function updateBook(id: string, patch: { title?: string; author?: string; genre?: string; coverUrl?: string; totalPages?: number }) {
   mutate((d) => ({
     ...d,
     books: d.books.map((b) =>
@@ -150,6 +151,7 @@ export function updateBook(id: string, patch: { title?: string; author?: string;
             author: "author" in patch ? patch.author?.trim() || undefined : b.author,
             genre: "genre" in patch ? patch.genre || undefined : b.genre,
             coverUrl: "coverUrl" in patch ? patch.coverUrl || undefined : b.coverUrl,
+            totalPages: "totalPages" in patch ? patch.totalPages : b.totalPages,
           }
         : b,
     ),

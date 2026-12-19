@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { booksToShow } from "@/lib/books";
+import { booksToShow, parsePages } from "@/lib/books";
 import { addBook, addCategory, addQuote, updateQuote, useArchive } from "@/lib/store";
 import type { Quote } from "@/lib/types";
 import BookFields from "./BookFields";
@@ -43,6 +43,7 @@ export default function QuoteForm({
   const [showAllBooks, setShowAllBooks] = useState(false);
   const [genre, setGenre] = useState("");
   const [coverUrl, setCoverUrl] = useState("");
+  const [totalPages, setTotalPages] = useState("");
 
   if (!archive) return <p className="opacity-60">불러오는 중…</p>;
 
@@ -60,6 +61,7 @@ export default function QuoteForm({
       setNewAuthor("");
       setGenre("");
       setCoverUrl("");
+      setTotalPages("");
       setPage("");
       setText("");
       setMemo("");
@@ -89,7 +91,7 @@ export default function QuoteForm({
       return setError("페이지는 1 이상의 숫자로 입력해주세요.");
     }
 
-    const bookId = choice === NEW_BOOK ? addBook(newTitle, newAuthor, { genre, coverUrl }).id : choice;
+    const bookId = choice === NEW_BOOK ? addBook(newTitle, newAuthor, { genre, coverUrl, totalPages: parsePages(totalPages) }).id : choice;
     const fields = { bookId, page: pageNumber, text, memo, categoryIds: selected };
     if (editing) {
       updateQuote(editing.id, fields);
@@ -150,7 +152,7 @@ export default function QuoteForm({
               onChange={(e) => setNewAuthor(e.target.value)}
               aria-label="새 책 저자"
             />
-            <BookFields title={newTitle} genre={genre} onGenre={setGenre} coverUrl={coverUrl} onCover={setCoverUrl} />
+            <BookFields title={newTitle} genre={genre} onGenre={setGenre} coverUrl={coverUrl} onCover={setCoverUrl} totalPages={totalPages} onTotalPages={setTotalPages} />
           </div>
         )}
       </section>

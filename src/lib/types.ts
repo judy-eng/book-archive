@@ -6,6 +6,7 @@ export type Book = {
   author?: string;
   createdAt: string; // ISO
   genre?: string; // 예: 소설, 시, 에세이
+  totalPages?: number; // 전체 쪽수 (진행률 계산용, 선택)
   coverUrl?: string; // 표지 이미지: 주소(https) 또는 올린 사진(data URL)
   status?: ReadingStatus; // 없으면 문장이 있는 책은 읽는 중, 없으면 읽기 전으로 본다
   finishedAt?: string; // 완독으로 바꾼 날 (ISO). 읽기 상태를 바꿀 때 자동으로 기록

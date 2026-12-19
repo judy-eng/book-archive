@@ -1,7 +1,7 @@
 // 책/읽기 상태/기본 카테고리 저장 규칙을 가짜 localStorage로 검증한다. 실행: npm test
 import assert from "node:assert/strict";
 import { before, beforeEach, test } from "node:test";
-import { bookDates, bookStatus, booksByRecentQuote, notebookRows } from "../src/lib/books";
+import { bookDates, bookStatus, booksByRecentQuote, notebookGroups, parsePages, readingProgress } from "../src/lib/books";
 import type { ArchiveData } from "../src/lib/types";
 
 const mem = new Map<string, string>();
@@ -96,20 +96,29 @@ test("책 정보 수정: 지정한 항목만 바뀌고 비운 항목은 지워�
   assert.equal(b.coverUrl, undefined);
 });
 
-test("필사노트 표: 최근 필사한 책 5권, 책마다 최근 문장 3개, 열 정보를 채운다", () => {
+test("필사 노트: 최근 필사한 책 5권, 책 안에서는 페이지 순, 없는 분류는 뺀다", () => {
   const books = Array.from({ length: 7 }, (_, i) => ({ id: `b${i}`, title: `책${i}`, createdAt: `2026-01-0${i + 1}T00:00:00Z` }));
   const quotes = books.flatMap((b, i) =>
-    Array.from({ length: 4 }, (_, j) => ({
-      id: `${b.id}-${j}`, bookId: b.id, page: j + 1, text: `문장 ${b.id}-${j}`, categoryIds: ["c1", "없는분류"],
+    [30, undefined, 10].map((page, j) => ({
+      id: `${b.id}-${j}`, bookId: b.id, page, text: "문장", categoryIds: ["c1", "없는분류"],
       createdAt: `2026-02-0${i + 1}T0${j}:00:00Z`, viewCount: 0,
     })),
   );
   const archive = { version: 1 as const, books, quotes, categories: [{ id: "c1", name: "감정", isDefault: true }] };
-  const rows = notebookRows(archive);
-  assert.equal(new Set(rows.map((r) => r.bookId)).size, 5, "책 5권");
-  assert.equal(rows.length, 15, "책마다 3개");
-  assert.deepEqual([...new Set(rows.map((r) => r.bookId))], ["b6", "b5", "b4", "b3", "b2"], "최근 필사한 책 순서");
-  assert.deepEqual(rows.slice(0, 3).map((r) => r.page), [4, 3, 2], "책 안에서는 최근 문장이 먼저");
-  assert.deepEqual(rows[0].categories, ["감정"], "없는 분류는 뺀다");
-  assert.deepEqual(notebookRows({ ...archive, quotes: [] }), [], "문장이 없으면 빈 표");
+  const groups = notebookGroups(archive);
+  assert.deepEqual(groups.map((g) => g.bookId), ["b6", "b5", "b4", "b3", "b2"]);
+  assert.deepEqual(groups[0].rows.map((r) => r.page), [10, 30, undefined]);
+  assert.deepEqual(groups[0].rows[0].categories, [{ id: "c1", name: "감정" }]);
+  assert.deepEqual(notebookGroups({ ...archive, quotes: [] }), []);
+});
+
+test("진행률: 완독 100, 읽기 전 0, 읽는 중은 가장 뒤쪽 페이지 / 전체 쪽수 (99 이하), 쪽수를 모르면 null", () => {
+  const book = { id: "b", title: "t", createdAt: "2026-01-01T00:00:00Z", totalPages: 200 };
+  const q = (page: number) => ({ id: `${page}`, bookId: "b", page, text: "x", categoryIds: [], createdAt: "2026-01-02T00:00:00Z", viewCount: 0 });
+  assert.equal(readingProgress(book, []), 0);
+  assert.equal(readingProgress(book, [q(20), q(90)]), 45);
+  assert.equal(readingProgress(book, [q(999)]), 99);
+  assert.equal(readingProgress({ ...book, status: "done" }, []), 100);
+  assert.equal(readingProgress({ ...book, totalPages: undefined }, [q(20)]), null);
+  assert.deepEqual(["", "0", "-3", "1.5", "abc", "320"].map(parsePages), [undefined, undefined, undefined, undefined, undefined, 320]);
 });

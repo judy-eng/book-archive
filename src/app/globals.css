@@ -3,11 +3,6 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  /* 홈 화면(파인더 느낌)의 색 */
-  --window: #ffffff;
-  --sidebar: #ececec;
-  --folder: #fbd8e3;
-  --folder-tab: #f2bccf;
 }
 
 @theme inline {
@@ -19,10 +14,6 @@
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
-    --window: #0a0a0a;
-    --sidebar: #202020;
-    --folder: #6a4553;
-    --folder-tab: #7c5362;
   }
 }
 
