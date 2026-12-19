@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { FOLDER_COLORS, normalizeFolder, type FolderStyle } from "@/lib/folder";
 
 // 폴더 그림 (직접 그린 도형). 색, 얼굴, 장식, 스티커를 겹쳐 그린다.
@@ -59,11 +60,20 @@ function Accessory({ kind, color }: { kind: FolderStyle["accessory"]; color: str
 export default function FolderArt({ style, className = "" }: { style?: unknown; className?: string }) {
   const s = normalizeFolder(style);
   const color = FOLDER_COLORS[s.color].value;
+  const clip = useId();
   return (
     <svg aria-hidden="true" viewBox="0 0 120 100" className={className}>
       <path d="M6 18a8 8 0 0 1 8-8h30c3 0 5 1 7 3l8 9h47a8 8 0 0 1 8 8v12H6Z" fill={color} />
       <path d="M6 18a8 8 0 0 1 8-8h30c3 0 5 1 7 3l8 9h47a8 8 0 0 1 8 8v12H6Z" fill="#000" opacity="0.14" />
       <rect x="6" y="31" width="108" height="63" rx="8" fill={color} />
+      {s.photo && (
+        <>
+          <clipPath id={clip}>
+            <rect x="6" y="31" width="108" height="63" rx="8" />
+          </clipPath>
+          <image href={s.photo} x="6" y="31" width="108" height="63" preserveAspectRatio="xMidYMid slice" clipPath={`url(#${clip})`} />
+        </>
+      )}
       <rect x="6" y="31" width="108" height="3" fill="#fff" opacity="0.45" />
       <Face face={s.face} />
       <Accessory kind={s.accessory} color={color} />

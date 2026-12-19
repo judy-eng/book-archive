@@ -20,7 +20,13 @@ export const MAX_STICKER = 2; // 글자(이모지) 수
 export type FolderColor = keyof typeof FOLDER_COLORS;
 export type FolderFace = keyof typeof FOLDER_FACES;
 export type FolderAccessory = keyof typeof FOLDER_ACCESSORIES;
-export type FolderStyle = { color: FolderColor; face: FolderFace; accessory: FolderAccessory; sticker: string };
+export type FolderStyle = { color: FolderColor; face: FolderFace; accessory: FolderAccessory; sticker: string; photo?: string };
+
+export const MAX_PHOTO_CHARS = 200_000;
+
+/** 앱에서 줄여 만든 사진(data URL)만 받는다. 가져온 백업 파일에 바깥 주소가 섞여 있어도 불러오지 않는다. */
+const isPhoto = (v: unknown): v is string =>
+  typeof v === "string" && v.length <= MAX_PHOTO_CHARS && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v);
 
 /** 글자 단위로 잘라서 이모지가 반으로 잘리지 않게 한다 */
 export function trimSticker(text: string): string {
@@ -33,6 +39,7 @@ export function normalizeFolder(style: unknown): FolderStyle {
   const pick = <T extends object>(table: T, v: unknown, fallback: keyof T) =>
     typeof v === "string" && Object.hasOwn(table, v) ? (v as keyof T) : fallback;
   return {
+    ...(isPhoto(s.photo) ? { photo: s.photo } : {}),
     color: pick(FOLDER_COLORS, s.color, "blue"),
     face: pick(FOLDER_FACES, s.face, "none"),
     accessory: pick(FOLDER_ACCESSORIES, s.accessory, "none"),
