@@ -1,12 +1,13 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type { ArchiveData, Book, Category, Quote } from "./types";
+import type { ArchiveData, Book, Category, Quote, ReadingStatus } from "./types";
 export { validateArchive } from "./validate";
 
 export const STORAGE_KEY = "pilsa-archive-v1";
 
-const DEFAULT_CATEGORY_NAMES = ["감정", "실천", "다시 읽기", "재미있는 표현"];
+const DEFAULT_CATEGORY_NAMES = ["감정", "실천", "다시 읽기", "재미있는 표현", "첫 문장", "먹먹해지는 문장", "마지막 문장"];
+const CATEGORIES_VERSION = 2; // 2: 첫 문장, 먹먹해지는 문장, 마지막 문장 추가
 
 function defaultCategories(): Category[] {
   return DEFAULT_CATEGORY_NAMES.map((name, i) => ({
@@ -17,7 +18,14 @@ function defaultCategories(): Category[] {
 }
 
 export function emptyArchive(): ArchiveData {
-  return { version: 1, books: [], categories: defaultCategories(), quotes: [] };
+  return { version: 1, categoriesVersion: CATEGORIES_VERSION, books: [], categories: defaultCategories(), quotes: [] };
+}
+
+/** 예전에 저장한 데이터에 새 기본 카테고리를 한 번만 더해준다 (이후 사용자가 지우면 되살리지 않는다) */
+export function withNewDefaults(data: ArchiveData): ArchiveData {
+  if ((data.categoriesVersion ?? 1) >= CATEGORIES_VERSION) return data;
+  const missing = defaultCategories().filter((d) => !data.categories.some((c) => c.id === d.id || c.name === d.name));
+  return { ...data, categoriesVersion: CATEGORIES_VERSION, categories: [...data.categories, ...missing] };
 }
 
 function newId(): string {
@@ -39,7 +47,7 @@ function readSnapshot(): ArchiveData {
   } else {
     try {
       const parsed = JSON.parse(raw) as ArchiveData;
-      cachedData = parsed.version === 1 ? parsed : emptyArchive();
+      cachedData = parsed.version === 1 ? withNewDefaults(parsed) : emptyArchive();
     } catch {
       cachedData = emptyArchive();
     }
@@ -67,12 +75,18 @@ export function useArchive(): ArchiveData | null {
 }
 
 // ---- 변경 함수 ----
-export function addBook(title: string, author?: string): Book {
+export type BookExtras = { genre?: string; coverUrl?: string; status?: ReadingStatus };
+
+export function addBook(title: string, author?: string, extras: BookExtras = {}): Book {
   const book: Book = {
     id: newId(),
     title: title.trim(),
     author: author?.trim() || undefined,
     createdAt: new Date().toISOString(),
+    genre: extras.genre || undefined,
+    coverUrl: extras.coverUrl || undefined,
+    status: extras.status,
+    finishedAt: extras.status === "done" ? new Date().toISOString() : undefined,
   };
   const data = readSnapshot();
   write({ ...data, books: [...data.books, book] });
@@ -109,7 +123,11 @@ export function addQuote(input: NewQuoteInput): Quote {
     viewCount: 0,
   };
   const data = readSnapshot();
-  write({ ...data, quotes: [...data.quotes, quote] });
+  // 읽기 전인 책에 첫 문장을 기록하면 읽는 중으로 바뀐다. (첫/마지막 필사일은 문장 기록에서 자동으로 구한다)
+  const books = data.books.map((b) =>
+    b.id === input.bookId && (b.status ?? "before") === "before" ? { ...b, status: "reading" as const } : b,
+  );
+  write({ ...data, books, quotes: [...data.quotes, quote] });
   return quote;
 }
 
@@ -118,6 +136,37 @@ export const PRACTICE_CATEGORY_ID = "default-2"; // 기본 카테고리 "실천"
 
 function mutate(fn: (data: ArchiveData) => ArchiveData) {
   write(fn(readSnapshot()));
+}
+
+/** 책 정보(제목, 저자, 장르, 표지)를 고친다 */
+export function updateBook(id: string, patch: { title?: string; author?: string; genre?: string; coverUrl?: string }) {
+  mutate((d) => ({
+    ...d,
+    books: d.books.map((b) =>
+      b.id === id
+        ? {
+            ...b,
+            title: patch.title?.trim() || b.title,
+            author: "author" in patch ? patch.author?.trim() || undefined : b.author,
+            genre: "genre" in patch ? patch.genre || undefined : b.genre,
+            coverUrl: "coverUrl" in patch ? patch.coverUrl || undefined : b.coverUrl,
+          }
+        : b,
+    ),
+  }));
+}
+
+/** 읽기 상태를 바꾼다. 완독으로 바꾸면 완독일이 자동으로 기록되고, 다른 상태로 되돌리면 지워진다. */
+export function setBookStatus(id: string, status: ReadingStatus) {
+  const now = new Date().toISOString();
+  mutate((d) => ({
+    ...d,
+    books: d.books.map((b) =>
+      b.id === id
+        ? { ...b, status, finishedAt: status === "done" ? (b.status === "done" && b.finishedAt ? b.finishedAt : now) : undefined }
+        : b,
+    ),
+  }));
 }
 
 export function updateQuote(id: string, input: NewQuoteInput) {

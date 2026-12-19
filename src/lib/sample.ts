@@ -14,12 +14,17 @@ export function buildSampleArchive(): ArchiveData {
       { id: "default-2", name: "실천", isDefault: true },
       { id: "default-3", name: "다시 읽기", isDefault: true },
       { id: "default-4", name: "재미있는 표현", isDefault: true },
+      { id: "default-5", name: "첫 문장", isDefault: true },
+      { id: "default-6", name: "먹먹해지는 문장", isDefault: true },
+      { id: "default-7", name: "마지막 문장", isDefault: true },
     ],
+    categoriesVersion: 2,
     books: [
-      { id: "s-book-1", title: "하늘과 바람과 별과 시", author: "윤동주", createdAt: ago(120) },
-      { id: "s-book-2", title: "진달래꽃", author: "김소월", createdAt: ago(100) },
-      { id: "s-book-3", title: "님의 침묵", author: "한용운", createdAt: ago(80) },
-      { id: "s-book-4", title: "나의 필사 노트 (샘플)", author: "직접 씀", createdAt: ago(60) },
+      { id: "s-book-1", title: "하늘과 바람과 별과 시", author: "윤동주", createdAt: ago(120), genre: "시", status: "done", finishedAt: ago(40) },
+      { id: "s-book-2", title: "진달래꽃", author: "김소월", createdAt: ago(100), genre: "시", status: "reading" },
+      { id: "s-book-3", title: "님의 침묵", author: "한용운", createdAt: ago(80), genre: "시", status: "reading" },
+      { id: "s-book-4", title: "나의 필사 노트 (샘플)", author: "직접 씀", createdAt: ago(60), genre: "에세이", status: "reading" },
+      { id: "s-book-5", title: "읽을 책 (샘플)", createdAt: ago(3), genre: "소설", status: "before" },
     ],
     quotes: [
       {
