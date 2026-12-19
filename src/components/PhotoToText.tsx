@@ -27,7 +27,8 @@ async function shrinkToJpeg(file: File): Promise<{ mimeType: string; data: strin
   return { mimeType: "image/jpeg", data: btoa(binary) };
 }
 
-export default function PhotoToText({ onText }: { onText: (text: string) => void }) {
+/** beside: 사진 버튼 옆에 놓을 다른 입력 방법 (음성) */
+export default function PhotoToText({ onText, beside }: { onText: (text: string) => void; beside?: React.ReactNode }) {
   const input = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -76,14 +77,17 @@ export default function PhotoToText({ onText }: { onText: (text: string) => void
         onChange={handleFile}
         aria-label="필사할 책 페이지 사진"
       />
+      <div className="flex flex-wrap items-start gap-2">
       <button
         type="button"
         onClick={() => input.current?.click()}
         disabled={loading}
-        className="self-start border border-black/20 px-3 py-2 text-sm disabled:opacity-50 dark:border-white/25"
+        className="border border-black/20 px-3 py-2 text-sm disabled:opacity-50 dark:border-white/25"
       >
         {loading ? "글자 읽는 중…" : "📷 사진으로 입력"}
       </button>
+      {beside}
+      </div>
       {message && (
         <p role={isError ? "alert" : "status"} className={`text-sm ${isError ? "text-red-600" : "opacity-70"}`}>
           {message}

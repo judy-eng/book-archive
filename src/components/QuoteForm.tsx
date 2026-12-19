@@ -7,6 +7,7 @@ import { addBook, addCategory, addQuote, updateQuote, useArchive } from "@/lib/s
 import type { Quote } from "@/lib/types";
 import BookFields from "./BookFields";
 import PhotoToText from "./PhotoToText";
+import VoiceToText from "./VoiceToText";
 
 export const NEW_BOOK = "__new__";
 
@@ -184,7 +185,10 @@ export default function QuoteForm({
         <label htmlFor="text" className="font-medium">
           필사 문장
         </label>
-        <PhotoToText onText={(t) => setText((cur) => (cur.trim() ? `${cur.trimEnd()}\n${t}` : t))} />
+        <PhotoToText
+          onText={(t) => setText((cur) => (cur.trim() ? `${cur.trimEnd()}\n${t}` : t))}
+          beside={<VoiceToText onText={(t) => setText((cur) => (cur.trim() ? `${cur.trimEnd()} ${t}` : t))} />}
+        />
         <textarea
           id="text"
           rows={5}
