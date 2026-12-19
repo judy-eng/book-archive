@@ -32,7 +32,7 @@ const links = [
 export function NavView({ pathname }: { pathname: string | null }) {
   const isActive = (href: string) =>
     pathname !== null && (pathname === href || pathname.startsWith(`${href}/`));
-  const recordActive = pathname === "/quotes/new";
+  const recordActive = pathname === "/shelf" || (pathname?.startsWith("/shelf/") ?? false);
   const homeActive = pathname === "/";
 
   return (
@@ -74,7 +74,7 @@ export function NavView({ pathname }: { pathname: string | null }) {
           );
         })}
         <Link
-          href="/quotes/new"
+          href="/shelf"
           aria-current={recordActive ? "page" : undefined}
           className={`rounded-full border border-foreground px-4 py-1 text-sm transition-colors ${
             recordActive
@@ -82,7 +82,7 @@ export function NavView({ pathname }: { pathname: string | null }) {
               : "text-foreground hover:bg-black/5 dark:hover:bg-white/10"
           }`}
         >
-          문장 기록
+          책장
         </Link>
       </nav>
     </header>

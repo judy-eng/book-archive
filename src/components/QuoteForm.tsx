@@ -5,6 +5,7 @@ import { useState } from "react";
 import { booksToShow } from "@/lib/books";
 import { addBook, addCategory, addQuote, updateQuote, useArchive } from "@/lib/store";
 import type { Quote } from "@/lib/types";
+import BookFields from "./BookFields";
 import PhotoToText from "./PhotoToText";
 
 export const NEW_BOOK = "__new__";
@@ -18,10 +19,14 @@ export default function QuoteForm({
   editing,
   onDone,
   prefill,
+  lockBookId,
+  afterSave,
 }: {
   editing?: Quote;
   onDone?: () => void;
   prefill?: Prefill;
+  lockBookId?: string; // 이 책으로 고정한다 (책 페이지에서 쓸 때)
+  afterSave?: () => void; // 저장한 뒤 홈으로 가지 않고 이 함수를 부른다
 }) {
   const router = useRouter();
   const archive = useArchive();
@@ -36,11 +41,13 @@ export default function QuoteForm({
   const [newCategory, setNewCategory] = useState("");
   const [error, setError] = useState("");
   const [showAllBooks, setShowAllBooks] = useState(false);
+  const [genre, setGenre] = useState("");
+  const [coverUrl, setCoverUrl] = useState("");
 
   if (!archive) return <p className="opacity-60">불러오는 중…</p>;
 
   // 책이 하나도 없으면 바로 새 책 등록 칸을 보여준다
-  const choice = archive.books.length === 0 ? NEW_BOOK : bookChoice;
+  const choice = lockBookId ?? (archive.books.length === 0 ? NEW_BOOK : bookChoice);
 
   const shownBooks = booksToShow(archive.books, choice, showAllBooks);
   const hiddenBooks = archive.books.length - shownBooks.length;
@@ -51,6 +58,8 @@ export default function QuoteForm({
     if (value === NEW_BOOK && !editing) {
       setNewTitle("");
       setNewAuthor("");
+      setGenre("");
+      setCoverUrl("");
       setPage("");
       setText("");
       setMemo("");
@@ -80,19 +89,21 @@ export default function QuoteForm({
       return setError("페이지는 1 이상의 숫자로 입력해주세요.");
     }
 
-    const bookId = choice === NEW_BOOK ? addBook(newTitle, newAuthor).id : choice;
+    const bookId = choice === NEW_BOOK ? addBook(newTitle, newAuthor, { genre, coverUrl }).id : choice;
     const fields = { bookId, page: pageNumber, text, memo, categoryIds: selected };
     if (editing) {
       updateQuote(editing.id, fields);
       onDone?.();
     } else {
       addQuote(fields);
-      router.push("/");
+      if (afterSave) afterSave();
+      else router.push("/");
     }
   }
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+      {!lockBookId && (
       <section className="flex flex-col gap-2">
         <label htmlFor="book" className="font-medium">
           책
@@ -139,9 +150,11 @@ export default function QuoteForm({
               onChange={(e) => setNewAuthor(e.target.value)}
               aria-label="새 책 저자"
             />
+            <BookFields title={newTitle} genre={genre} onGenre={setGenre} coverUrl={coverUrl} onCover={setCoverUrl} />
           </div>
         )}
       </section>
+      )}
 
       <section className="flex flex-col gap-2">
         <label htmlFor="page" className="font-medium">

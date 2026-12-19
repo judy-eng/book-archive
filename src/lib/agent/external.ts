@@ -51,6 +51,26 @@ export function makeSearchBooks(apiKey: string, fetchFn: FetchFn = fetch): Searc
   };
 }
 
+export type BookCover = { title: string; by: string; thumbnail: string };
+
+/** 책 제목으로 표지 이미지를 찾는다 (카카오 책 검색의 thumbnail). 책 등록 화면에서 쓴다. */
+export function makeSearchBookCovers(apiKey: string, fetchFn: FetchFn = fetch) {
+  return async (query: string): Promise<BookCover[]> => {
+    const url = `https://dapi.kakao.com/v3/search/book?${new URLSearchParams({ query, size: String(MAX_ITEMS) })}`;
+    const data = (await getJson(fetchFn, url, { Authorization: `KakaoAK ${apiKey}` })) as {
+      documents?: { title?: unknown; authors?: unknown; thumbnail?: unknown }[];
+    };
+    const out: BookCover[] = [];
+    for (const d of data.documents ?? []) {
+      const thumbnail = str(d.thumbnail);
+      if (!thumbnail.startsWith("https://")) continue; // 표지가 없는 책이나 http 주소는 건너뜀
+      const authors = Array.isArray(d.authors) ? d.authors.filter((a) => typeof a === "string") : [];
+      out.push({ title: str(d.title), by: authors.join(", "), thumbnail });
+    }
+    return out.slice(0, MAX_ITEMS);
+  };
+}
+
 /** YouTube Data API v3 search.list */
 export function makeSearchYoutube(apiKey: string, fetchFn: FetchFn = fetch): SearchFn {
   return async (query) => {

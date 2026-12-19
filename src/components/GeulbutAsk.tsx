@@ -30,6 +30,7 @@ export default function GeulbutAsk() {
     setError("");
     setResult(null);
     try {
+      // 표지 사진은 용량이 커서 질문에는 빼고 보낸다
       // 문장이 500개를 넘으면 최근 500개만 보낸다 (알려진 한계)
       const quotes = [...snapshot.quotes]
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
@@ -37,7 +38,7 @@ export default function GeulbutAsk() {
       const res = await fetch("/api/agent", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message, includeVideos, archive: { ...snapshot, quotes } }),
+        body: JSON.stringify({ message, includeVideos, archive: { ...snapshot, books: snapshot.books.map((b) => ({ ...b, coverUrl: undefined })), quotes } }),
       });
       const data = await res.json();
       if (!res.ok) {

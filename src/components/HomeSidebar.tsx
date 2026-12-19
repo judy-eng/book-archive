@@ -39,7 +39,7 @@ export default function HomeSidebar() {
       <ul>
         {recentFirst(archive?.books ?? []).slice(0, 5).map((b) => (
           <li key={b.id}>
-            <Link href={`/browse?book=${encodeURIComponent(b.id)}`} className={row}>
+            <Link href={`/shelf/${b.id}`} className={row}>
               <Icon d={BOOK} />
               <span className="min-w-0 flex-1 truncate opacity-80">{b.title}</span>
             </Link>
