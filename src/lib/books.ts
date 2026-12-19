@@ -72,7 +72,7 @@ export function readingProgress(book: Book, quotes: Quote[]): number | null {
 }
 
 export type NotebookRow = { quoteId: string; categories: { id: string; name: string }[]; page?: number; text: string };
-export type NotebookGroup = { bookId: string; bookTitle: string; rows: NotebookRow[] };
+export type NotebookGroup = { bookId: string; bookTitle: string; latestId: string; rows: NotebookRow[] };
 
 /** 홈 "필사 노트": 최근 필사한 책 5권. 책 안에서는 페이지 순(페이지 없는 문장은 뒤에 기록한 순). */
 export function notebookGroups(archive: ArchiveData, bookLimit = 5): NotebookGroup[] {
@@ -82,6 +82,8 @@ export function notebookGroups(archive: ArchiveData, bookLimit = 5): NotebookGro
     .map((book) => ({
       bookId: book.id,
       bookTitle: book.title,
+      // 접어 두었을 때 보여줄 한 문장: 가장 최근에 쓴 것
+      latestId: [...archive.quotes].filter((q) => q.bookId === book.id).sort((x, y) => y.createdAt.localeCompare(x.createdAt))[0].id,
       rows: archive.quotes
         .filter((q) => q.bookId === book.id)
         .sort((a, b) => (a.page ?? Infinity) - (b.page ?? Infinity) || a.createdAt.localeCompare(b.createdAt))
