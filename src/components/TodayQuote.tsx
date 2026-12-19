@@ -27,8 +27,8 @@ export default function TodayQuote() {
   const picked = today ? resolveKey(today.key, archive.quotes, DEFAULT_QUOTES) : null;
 
   return (
-    <section className="flex flex-col gap-3" aria-label="오늘의 한 문장">
-      <h2 className="font-medium">오늘의 한 문장</h2>
+    <section className="flex max-w-sm flex-col gap-3" aria-label="오늘의 한 문장">
+      <h1 className="font-medium">오늘의 한 문장</h1>
       {!today || !picked ? (
         <p className="opacity-60">
           {archive.quotes.length === 0 && DEFAULT_QUOTES.length === 0

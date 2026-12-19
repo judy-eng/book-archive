@@ -4,8 +4,7 @@
   --background: #ffffff;
   --foreground: #171717;
   /* 홈 화면(파인더 느낌)의 색 */
-  --panel: #d1d7c9;
-  --window: #f7f7f7;
+  --window: #ffffff;
   --sidebar: #ececec;
   --folder: #fbd8e3;
   --folder-tab: #f2bccf;
@@ -20,8 +19,7 @@
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
-    --panel: #2a3026;
-    --window: #181818;
+    --window: #0a0a0a;
     --sidebar: #202020;
     --folder: #6a4553;
     --folder-tab: #7c5362;

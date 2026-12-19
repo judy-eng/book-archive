@@ -26,7 +26,7 @@ function Footer({ source, author, third }: { source: string; author?: string; th
 function Comma() {
   // 큰 따옴표/쉼표 모양의 검은 도형 (직접 그린 것)
   return (
-    <svg aria-hidden="true" viewBox="0 0 100 100" className="mx-auto h-28 w-28" fill={INK}>
+    <svg aria-hidden="true" viewBox="0 0 100 100" className="mx-auto h-12 w-12" fill={INK}>
       <polygon points="0,4 100,4 100,44 50,96 10,96 56,44 0,44" />
     </svg>
   );
@@ -52,7 +52,7 @@ export default function CalendarCard({
   const bg = forcedBg ?? style.palette.bg;
   const { year, month, day } = dateParts(date);
   const num = "font-[family-name:var(--font-num)] leading-none";
-  const lines = "font-bold text-[15px] break-keep [text-wrap:balance] whitespace-pre-wrap";
+  const lines = "font-bold text-sm break-keep [text-wrap:balance] whitespace-pre-wrap";
 
   return (
     <figure
@@ -68,25 +68,25 @@ export default function CalendarCard({
             <span className="text-xs font-black [writing-mode:vertical-rl]">필사 아카이브</span>
           </div>
           <div className="min-w-0">
-            <div className="flex items-end justify-end gap-2 px-4 pb-3 pt-5">
+            <div className="flex items-end justify-end gap-2 px-4 pb-2 pt-3">
               <span className={`${num} text-sm`}>{month}</span>
-              <span className={`${num} text-6xl`}>{day}</span>
+              <span className={`${num} text-4xl`}>{day}</span>
             </div>
-            <blockquote className={`${lines} px-4`} style={ruled(7)}>{text}</blockquote>
+            <blockquote className={`${lines} px-4`} style={ruled(4)}>{text}</blockquote>
             <div className="px-4 pb-4"><Footer source={source} author={author} /></div>
           </div>
         </div>
       )}
 
       {layout === "comma" && (
-        <div className="px-6 pb-5 pt-6 sm:px-10">
-          <div className="mb-8 flex items-start justify-between">
+        <div className="px-5 pb-3 pt-4 sm:px-8">
+          <div className="mb-3 flex items-start justify-between">
             <span className={`${num} text-sm [writing-mode:vertical-rl] rotate-180`}>{month}</span>
             <span className={`${num} text-sm`}>{String(day).padStart(2, "0")}</span>
             <span className={`${num} text-sm [writing-mode:vertical-rl]`}>{year}</span>
           </div>
           <Comma />
-          <blockquote className={`${lines} mt-8 text-center`} style={ruled(7)}>{text}</blockquote>
+          <blockquote className={`${lines} mt-3 text-center`} style={ruled(4)}>{text}</blockquote>
           <Footer source={source} author={author} />
         </div>
       )}
@@ -95,10 +95,10 @@ export default function CalendarCard({
         <div>
           <div className="px-6 pb-5 pt-6 text-center sm:px-10">
             <p className={`${num} text-sm`}>{month}</p>
-            <p className={`${num} mt-1 text-7xl`}>{day}</p>
+            <p className={`${num} mt-1 text-5xl`}>{day}</p>
           </div>
-          <blockquote className={`${lines} mx-6 text-center sm:mx-10`} style={ruled(7)}>{text}</blockquote>
-          <div className="px-6 pb-4 sm:px-10"><Footer source={source} author={author} /></div>
+          <blockquote className={`${lines} mx-5 text-center sm:mx-8`} style={ruled(4)}>{text}</blockquote>
+          <div className="px-5 pb-3 sm:px-8"><Footer source={source} author={author} /></div>
           <p className="bg-black py-3 text-center text-sm font-bold text-white">
             필사 아카이브 <span className={num}>{year}</span>
           </p>
@@ -106,13 +106,13 @@ export default function CalendarCard({
       )}
 
       {layout === "side" && (
-        <div className="relative px-6 pb-6 pt-8 sm:px-10">
-          <span className={`${num} absolute left-5 top-10 text-sm [writing-mode:vertical-rl]`}>{year}</span>
-          <div className="mb-6 flex items-end justify-end gap-2" style={{ borderLeft: `1px solid ${RULE}`, paddingLeft: "1rem", minHeight: "6rem" }}>
+        <div className="relative px-5 pb-4 pt-5 sm:px-8">
+          <span className={`${num} absolute left-4 top-6 text-sm [writing-mode:vertical-rl]`}>{year}</span>
+          <div className="mb-3 flex items-end justify-end gap-2" style={{ borderLeft: `1px solid ${RULE}`, paddingLeft: "1rem", minHeight: "3.5rem" }}>
             <span className={`${num} text-sm`}>{month}</span>
-            <span className={`${num} text-6xl`}>{day}</span>
+            <span className={`${num} text-4xl`}>{day}</span>
           </div>
-          <blockquote className={`${lines} text-center`} style={ruled(8)}>{text}</blockquote>
+          <blockquote className={`${lines} text-center`} style={ruled(5)}>{text}</blockquote>
           <Footer source={source} author={author} />
         </div>
       )}

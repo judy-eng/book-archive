@@ -1,4 +1,4 @@
-// 날짜(한국 날짜 "YYYY-MM-DD")마다 오늘의 문장 카드와 홈 글귀의 모양을 바꾼다. 같은 날은 항상 같은 모양.
+// 날짜(한국 날짜 "YYYY-MM-DD")마다 오늘의 문장 카드의 모양을 바꾼다. 같은 날은 항상 같은 모양.
 
 export const PALETTES = [
   { name: "하늘", bg: "#cfe4ff" },
@@ -10,10 +10,8 @@ export const PALETTES = [
 ] as const;
 
 export const LAYOUTS = ["ledger", "comma", "date", "side"] as const;
-export const HERO_STYLES = ["cardboard", "poster", "tear"] as const;
 
 export type CardLayout = (typeof LAYOUTS)[number];
-export type HeroStyle = (typeof HERO_STYLES)[number];
 
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
@@ -27,12 +25,6 @@ export function cardStyle(date: string): { layout: CardLayout; palette: (typeof 
     // 7을 곱하고 4일마다 1을 더하면 이어지는 날의 차이가 6으로 나눈 나머지 1 또는 2라서 같은 색이 이어지지 않는다
     palette: PALETTES[(n * 7 + Math.floor(n / 4)) % PALETTES.length],
   };
-}
-
-/** 홈 글귀: 스타일 3가지, 스타일마다 문구 3가지 */
-export function heroStyle(date: string): { style: HeroStyle; phraseIndex: number } {
-  const n = dayNumber(date);
-  return { style: HERO_STYLES[n % HERO_STYLES.length], phraseIndex: Math.floor(n / HERO_STYLES.length) % 3 };
 }
 
 export function dateParts(date: string) {

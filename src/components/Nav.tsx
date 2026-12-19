@@ -37,7 +37,11 @@ export function NavView({ pathname }: { pathname: string | null }) {
 
   return (
     <header className="border-b border-black/10 dark:border-white/15">
-      <nav className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3">
+      <nav
+        className={`flex flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3 ${
+          homeActive ? "sm:px-8" : "mx-auto max-w-3xl"
+        }`}
+      >
         <Link href="/" className="mr-auto font-semibold">
           필사 아카이브
         </Link>
