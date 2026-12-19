@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Archivo_Black, Noto_Sans_KR } from "next/font/google";
 import { Suspense } from "react";
 import Nav, { NavView } from "@/components/Nav";
+import SyncManager from "@/components/SyncManager";
 import "./globals.css";
 
 // 오늘의 문장 카드에 쓰는 글꼴 (필요한 모양만 받는다)
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Nav />
         </Suspense>
         <main className="w-full flex-1">{children}</main>
+        <SyncManager />
       </body>
     </html>
   );

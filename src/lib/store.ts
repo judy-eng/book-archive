@@ -70,6 +70,10 @@ function write(next: ArchiveData) {
   listeners.forEach((l) => l());
 }
 
+/** 화면 밖(계정 동기화)에서 읽고 지켜볼 때 */
+export const getArchive = (): ArchiveData => readSnapshot();
+export const subscribeArchive = (listener: () => void) => subscribe(listener);
+
 /** 서버 렌더링과 첫 렌더링에서는 null (아직 불러오지 않음) */
 export function useArchive(): ArchiveData | null {
   return useSyncExternalStore(subscribe, readSnapshot, () => null);

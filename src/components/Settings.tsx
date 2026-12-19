@@ -151,8 +151,8 @@ export default function Settings() {
       <section className="flex flex-col gap-3">
         <h2 className="font-medium">데이터 관리</h2>
         <p className="text-sm opacity-70">
-          데이터는 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니, 가끔 백업 파일을
-          저장해두세요.
+          데이터는 이 브라우저에 저장돼요. 로그인하면 계정에도 저장되고, 여기서 바꾸거나 지운 내용도
+          계정에 반영돼요. 로그인하지 않았다면 가끔 백업 파일을 저장해두세요.
         </p>
         <div className="flex flex-wrap gap-2">
           <button className={btn} onClick={handleExport}>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { loginEnabled } from "@/lib/supabase";
 
 function HomeIcon() {
   return (
@@ -26,6 +27,7 @@ const links = [
   { href: "/browse", label: "모아보기" },
   { href: "/search", label: "검색" },
   { href: "/settings", label: "설정" },
+  ...(loginEnabled ? [{ href: "/account", label: "계정" }] : []),
 ];
 
 /** 현재 주소(pathname)를 받아 메뉴를 그린다. 주소를 아직 모를 때는 null (강조 없음) */
