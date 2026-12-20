@@ -40,6 +40,9 @@ function modelName(): string {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+// SDK의 자체 재시도는 끄고(아래 withRetry만 쓴다), 한 번 호출은 30초까지만 기다린다
+const REQUEST_OPTIONS = { maxRetries: 0, timeout: 30_000 };
+
 /** 한도 초과(429)나 일시적 오류(5xx)는 두 번까지 기다렸다가 다시 시도한다 */
 async function withRetry<T>(call: () => Promise<T>): Promise<T> {
   const waits = [1500, 4000];
@@ -49,6 +52,10 @@ async function withRetry<T>(call: () => Promise<T>): Promise<T> {
     } catch (e) {
       if (e instanceof AiError) throw e;
       const status = (e as { status?: number }).status;
+      // 월 지출 한도를 다 쓴 경우는 다시 시도해도 소용없다
+      if (status === 429 && /spend(ing)? cap/i.test(String((e as Error).message))) {
+        throw new AiError("rate_limited", "이번 달 AI 사용 한도를 다 써서 지금은 답할 수 없어요.");
+      }
       const retryable = status === 429 || (status !== undefined && status >= 500);
       if (!retryable) throw new AiError("bad_response", `AI 호출에 실패했어요. (${String(e)})`);
       if (attempt >= waits.length) {
@@ -101,7 +108,7 @@ export async function runWithTools(opts: {
       input: input as any,
       store: false, // 대화 기록은 우리가 들고 있고, 서버에는 남기지 않는다
       generation_config: { thinking_level: "low" },
-    }),
+    }, REQUEST_OPTIONS),
   );
 
   const steps = interaction.steps ?? [];
@@ -138,7 +145,7 @@ export async function readTextFromImage(opts: {
       ] as never,
       store: false,
       generation_config: { temperature: 0, thinking_level: "low" },
-    }),
+    }, REQUEST_OPTIONS),
   );
   return (interaction.output_text ?? "").trim();
 }

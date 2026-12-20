@@ -38,7 +38,12 @@ export default function AgentAnswer({
 
   return (
     <div className="flex flex-col gap-3">
-      <p>{answer.summary}</p>
+      {answer.summary && (
+        <div className="border-l-2 border-foreground pl-4">
+          <p className="text-xs opacity-60">글벗의 한마디</p>
+          <p className="mt-1 leading-loose">{answer.summary}</p>
+        </div>
+      )}
 
       {results.slice(0, shown).map((r) => {
         if (r.kind === "external") return <ExternalCard key={r.item.url} item={r.item} archive={archive} />;
